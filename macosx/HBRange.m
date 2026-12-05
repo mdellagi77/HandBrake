@@ -213,6 +213,70 @@ static NSCharacterSet *invalidTimeChars;
     return @"00:00:00";
 }
 
+- (NSTimeInterval)startTimeSeconds
+{
+    if (self.type == HBRangeTypeChapters)
+    {
+        int64_t start = 0;
+        hb_title_t *title = self.title.hb_title;
+
+        for (int i = 0; i < self.chapterStart; i++)
+        {
+            hb_chapter_t *chapter = (hb_chapter_t *)hb_list_item(title->list_chapter, i);
+            if (chapter)
+            {
+                start += chapter->duration;
+            }
+        }
+
+        return start / 90000.0;
+    }
+    else if (self.type == HBRangeTypeSeconds)
+    {
+        return self.secondsStart;
+    }
+    else if (self.type == HBRangeTypeFrames)
+    {
+        hb_title_t *title = self.title.hb_title;
+        double frameRate = title->vrate.num / (double)title->vrate.den;
+        return frameRate > 0 ? self.frameStart / frameRate : 0;
+    }
+
+    return 0;
+}
+
+- (NSTimeInterval)durationSeconds
+{
+    if (self.type == HBRangeTypeChapters)
+    {
+        int64_t duration = 0;
+        hb_title_t *title = self.title.hb_title;
+
+        for (int i = self.chapterStart; i <= self.chapterStop; i++)
+        {
+            hb_chapter_t *chapter = (hb_chapter_t *)hb_list_item(title->list_chapter, i);
+            if (chapter)
+            {
+                duration += chapter->duration;
+            }
+        }
+
+        return duration / 90000.0;
+    }
+    else if (self.type == HBRangeTypeSeconds)
+    {
+        return MAX(0, self.secondsStop - self.secondsStart);
+    }
+    else if (self.type == HBRangeTypeFrames)
+    {
+        hb_title_t *title = self.title.hb_title;
+        double frameRate = title->vrate.num / (double)title->vrate.den;
+        return frameRate > 0 ? MAX(0, self.frameStop - self.frameStart) / frameRate : 0;
+    }
+
+    return 0;
+}
+
 + (NSSet<NSString *> *)keyPathsForValuesAffectingDuration
 {
     return [NSSet setWithObjects:@"type", @"chapterStart", @"chapterStop",

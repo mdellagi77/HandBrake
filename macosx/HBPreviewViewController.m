@@ -16,8 +16,6 @@ It may be used under the terms of the GNU General Public License. */
 @property (nonatomic, strong) IBOutlet NSView *hud;
 @property (nonatomic, strong) IBOutlet HBPreviewView *previewView;
 
-@property (nonatomic) NSInteger selectedIndex;
-
 @property (nonatomic) BOOL visible;
 @property (nonatomic) BOOL mouseInView;
 @property (nonatomic) BOOL wantsDisplayLayer;

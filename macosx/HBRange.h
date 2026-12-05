@@ -44,6 +44,10 @@ typedef NS_ENUM(NSUInteger, HBRangeType) {
 
 @property (nonatomic, readonly) NSString *duration;
 
+/// Range boundaries in seconds, for size estimation and previews.
+@property (nonatomic, readonly) NSTimeInterval startTimeSeconds;
+@property (nonatomic, readonly) NSTimeInterval durationSeconds;
+
 @property (nonatomic, readwrite, weak, nullable) HBTitle *title;
 
 @property (nonatomic, readwrite, weak, nullable) NSUndoManager *undo;

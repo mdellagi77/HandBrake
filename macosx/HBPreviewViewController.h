@@ -14,6 +14,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface HBPreviewViewController : NSViewController
 
 @property (nonatomic, readwrite, weak, nullable) HBPreviewGenerator *generator;
+@property (nonatomic) NSInteger selectedIndex;
 
 - (void)update;
 

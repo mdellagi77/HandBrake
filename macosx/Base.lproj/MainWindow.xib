@@ -10,7 +10,7 @@
             <connections>
                 <outlet property="bottomConstrain" destination="Unb-Sk-dKC" id="f1i-gz-VIc"/>
                 <outlet property="destinationPathControl" destination="PJi-21-hie" id="AwZ-Ws-K0u"/>
-                <outlet property="mainTabView" destination="1474" id="LnD-zT-6M5"/>
+                <outlet property="videoPane" destination="1474" id="oWL-hy-Yj4"/>
                 <outlet property="openTitleView" destination="lZQ-gl-3wX" id="Wh6-fB-pWi"/>
                 <outlet property="presetsPopup" destination="bWH-Lp-mKY" id="vot-gQ-hLV"/>
                 <outlet property="progressField" destination="XL7-L5-bkf" id="DCJ-FQ-VIv"/>
@@ -19,7 +19,6 @@
                 <outlet property="sourceLabel" destination="1539" id="C8K-CB-tqm"/>
                 <outlet property="statusField" destination="1123" id="ujy-WJ-FLy"/>
                 <outlet property="titlePopUp" destination="1541" id="543-h9-MCd"/>
-                <outlet property="videoTab" destination="1477" id="oWL-hy-Yj4"/>
                 <outlet property="window" destination="21" id="qib-ZH-aNm"/>
             </connections>
         </customObject>
@@ -35,20 +34,12 @@
                 <rect key="frame" x="0.0" y="0.0" width="885" height="600"/>
                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                 <subviews>
-                    <tabView controlSize="small" tabViewType="noTabsNoBorder" translatesAutoresizingMaskIntoConstraints="NO" id="1474">
+                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="1474">
                         <rect key="frame" x="13" y="90" width="859" height="404"/>
                         <constraints>
                             <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="334" id="Jdl-tV-liS"/>
                         </constraints>
-                        <tabViewItems>
-                            <tabViewItem label="Video" identifier="1" id="1477">
-                                <view key="view" id="1478">
-                                    <rect key="frame" x="10" y="25" width="839" height="377"/>
-                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                </view>
-                            </tabViewItem>
-                        </tabViewItems>
-                    </tabView>
+                    </customView>
                     <textField verticalHuggingPriority="750" allowsCharacterPickerTouchBarItem="YES" preferredMaxLayoutWidth="100" translatesAutoresizingMaskIntoConstraints="NO" id="1538">
                         <rect key="frame" x="18" y="570" width="48" height="14"/>
                         <textFieldCell key="cell" controlSize="small" sendsActionOnEndEditing="YES" alignment="left" title="Source:" id="4905">

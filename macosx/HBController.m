@@ -68,8 +68,7 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 
 @property (nonatomic, readonly, strong) HBVideoController *videoController;
 
-@property (nonatomic, strong) IBOutlet NSTabView *mainTabView;
-@property (nonatomic, strong) IBOutlet NSTabViewItem *videoTab;
+@property (nonatomic, strong) IBOutlet NSView *videoPane;
 
 @property (nonatomic, readonly, strong) HBPreviewController *previewController;
 @property (nonatomic, strong) HBTitleSelectionController *titlesSelectionController;
@@ -194,7 +193,7 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 
     // Register HBController's Window as a receiver for files/folders drag & drop operations
     [self.window registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
-    [self.mainTabView registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
+    [self.videoPane registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
 
     _presetView = [[HBPresetsViewController alloc] initWithPresetManager:self.presetManager];
     _presetView.delegate = self;
@@ -215,7 +214,9 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 
     // Setup the video view controller
     _videoController = [[HBVideoController alloc] init];
-    self.videoTab.view = self.videoController.view;
+    self.videoController.view.frame = self.videoPane.bounds;
+    self.videoController.view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    [self.videoPane addSubview:self.videoController.view];
 
     // Add the observers
     [self.core addObserver:self forKeyPath:@"state"
@@ -226,6 +227,7 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
                                                     object:_queue queue:NSOperationQueue.mainQueue
                                                 usingBlock:^(NSNotification * _Nonnull note) {
         self.bottomConstrain.animator.constant = 0;
+        self.videoController.estimatingSuspended = YES;
     }];
 
     [NSNotificationCenter.defaultCenter addObserverForName:HBQueueDidCompleteNotification
@@ -235,6 +237,7 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
         self.statusField.stringValue = @"";
         self.progress = @"";
         [self updateProgress];
+        self.videoController.estimatingSuspended = NO;
     }];
 
     [NSNotificationCenter.defaultCenter addObserverForName:HBQueueDidStartItemNotification
@@ -999,13 +1002,14 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
     [self removeJobObservers];
     _job = job;
 
-    // Set the jobs info to the view controller
-    self.videoController.video = job.video;
+    // Set the job to the view controller
+    self.videoController.job = job;
 
     if (job)
     {
         HBPreviewGenerator *generator = [[HBPreviewGenerator alloc] initWithCore:self.core job:job];
         self.previewController.generator = generator;
+        self.videoController.generator = generator;
 
         HBTitle *title = job.title;
 
@@ -1031,6 +1035,7 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
     {
         [self.previewController.generator invalidate];
         self.previewController.generator = nil;
+        self.videoController.generator = nil;
     }
     self.previewController.picture = job.picture;
 
@@ -1634,6 +1639,7 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
             [self.autoNamer updateFileExtension];
             // If Auto Naming is on, update the destination
             [self.autoNamer updateFileName];
+            [self.videoController scheduleSizeEstimate];
         }
     }
 
