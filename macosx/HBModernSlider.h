@@ -8,7 +8,14 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// Interpolates the quality colour: coral (low) -> gold (mid) -> teal (high).
+NSColor *HBQualityColorForFraction(double fraction);
+
 @interface HBModernSliderCell : NSSliderCell
+
+@property (nonatomic) BOOL hovered;
+@property (nonatomic, getter=isDragging) BOOL dragging;
+
 @end
 
 @interface HBModernSlider : NSSlider

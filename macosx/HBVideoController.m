@@ -55,7 +55,11 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
 @property (nonatomic, strong) NSPopUpButton *encoderPopUp;
 @property (nonatomic, strong) HBModernSlider *qualitySlider;
 @property (nonatomic, strong) NSTextField *qualityValueLabel;
+@property (nonatomic, strong) NSTextField *qualityDescriptorLabel;
 @property (nonatomic, strong) NSTextField *sizeEstimateLabel;
+@property (nonatomic) double qualityMinValue;
+@property (nonatomic) double qualityMaxValue;
+@property (nonatomic) int qualityDirection;
 
 @property (nonatomic, strong) HBPreviewView *previewView;
 @property (nonatomic, strong) NSTextField *previewTimeLabel;
@@ -148,6 +152,7 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
         [self.encoderPopUp.widthAnchor constraintGreaterThanOrEqualToConstant:260],
         [self.qualitySlider.widthAnchor constraintGreaterThanOrEqualToConstant:300],
         [self.qualityValueLabel.widthAnchor constraintGreaterThanOrEqualToConstant:62],
+        [self.qualityDescriptorLabel.widthAnchor constraintGreaterThanOrEqualToConstant:78],
         [self.timelineView.heightAnchor constraintEqualToConstant:66],
     ]];
 
@@ -190,7 +195,10 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     self.qualityValueLabel = HBNumberLabel(@"");
     self.qualityValueLabel.font = [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightSemibold];
 
-    NSStackView *qualityRow = [NSStackView stackViewWithViews:@[HBLabel(NSLocalizedString(@"Quality", @"Video -> Quality label"), 12, NSFontWeightMedium), self.qualitySlider, self.qualityValueLabel]];
+    self.qualityDescriptorLabel = HBLabel(@"", 10, NSFontWeightSemibold);
+    [self.qualityDescriptorLabel setContentHuggingPriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSStackView *qualityRow = [NSStackView stackViewWithViews:@[HBLabel(NSLocalizedString(@"Quality", @"Video -> Quality label"), 12, NSFontWeightMedium), self.qualitySlider, self.qualityValueLabel, self.qualityDescriptorLabel]];
     qualityRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     qualityRow.alignment = NSLayoutAttributeCenterY;
     qualityRow.spacing = 10;
@@ -487,6 +495,10 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
         granularity = 1;
     }
 
+    self.qualityMinValue = minValue;
+    self.qualityMaxValue = maxValue;
+    self.qualityDirection = direction;
+
     if (granularity < 1.0f)
     {
         granularity = 1.0f / [NSUserDefaults.standardUserDefaults integerForKey:HBCqSliderFractional];
@@ -506,7 +518,7 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
                      options:@{NSValueTransformerBindingOption: transformer}];
 
     NSMutableString *tooltip = [[NSMutableString alloc] init];
-    [tooltip appendString:NSLocalizedString(@"Constant Quality varies bitrate to ensure visual quality remains relatively consistent throughout the video.\n\nAdjust the quality slider to the right to increase quality or to the left to decrease quality, in small increments of plus or minus 1-2.", "Video -> Quality slider tooltip")];
+    [tooltip appendString:NSLocalizedString(@"Constant Quality varies bitrate to ensure visual quality remains relatively consistent throughout the video.\n\nDrag right for better quality, or left for a smaller file.", "Video -> Quality slider tooltip")];
 
     if (minValue != maxValue)
     {
@@ -524,11 +536,49 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     if (self.video)
     {
         self.qualityValueLabel.stringValue = [NSString stringWithFormat:@"%@ %.2f", self.video.constantQualityLabel, self.video.quality];
-        self.qualitySlider.accessibilityValueDescription = self.qualityValueLabel.stringValue;
+
+        double range = self.qualityMaxValue - self.qualityMinValue;
+        double fraction = 0;
+        if (range > 0)
+        {
+            if (self.qualityDirection != 0)
+            {
+                fraction = (self.qualityMaxValue - self.video.quality) / range;
+            }
+            else
+            {
+                fraction = (self.video.quality - self.qualityMinValue) / range;
+            }
+        }
+        fraction = MAX(0, MIN(1, fraction));
+
+        NSString *descriptor;
+        if (fraction < 0.20)
+        {
+            descriptor = NSLocalizedString(@"Compact", @"Video -> Quality descriptor");
+        }
+        else if (fraction < 0.45)
+        {
+            descriptor = NSLocalizedString(@"Balanced", @"Video -> Quality descriptor");
+        }
+        else if (fraction < 0.75)
+        {
+            descriptor = NSLocalizedString(@"High", @"Video -> Quality descriptor");
+        }
+        else
+        {
+            descriptor = NSLocalizedString(@"Reference", @"Video -> Quality descriptor");
+        }
+
+        self.qualityDescriptorLabel.stringValue = descriptor;
+        self.qualityDescriptorLabel.textColor = HBQualityColorForFraction(fraction);
+        self.qualitySlider.accessibilityValueDescription = [NSString stringWithFormat:@"%@, %@", self.qualityValueLabel.stringValue, descriptor];
     }
     else
     {
         self.qualityValueLabel.stringValue = @"";
+        self.qualityDescriptorLabel.stringValue = @"";
+        self.qualityDescriptorLabel.textColor = NSColor.secondaryLabelColor;
         self.qualitySlider.accessibilityValueDescription = @"";
     }
 }
