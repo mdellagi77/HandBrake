@@ -2,7 +2,7 @@ dnl
 dnl
 dnl
 changequote(<<, >>)dnl
-include(<<handbrake.m4>>)dnl
+include(<<minibreak.m4>>)dnl
 dnl
 dnl
 dnl
@@ -42,7 +42,7 @@ dnl
 	<key>CFBundleIconFile</key>
 	<string>${EXECUTABLE_NAME}</string>
 	<key>CFBundleIdentifier</key>
-	<string>fr.handbrake.${PRODUCT_NAME:rfc1034identifier}</string>
+	<string>fr.handbrake.HandBrake</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>

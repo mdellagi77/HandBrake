@@ -91,9 +91,9 @@ MACOSX.XCODE = $(strip \
 
 MACOSX.SIGN.flags = $(if $(filter 1,$(SECURITY.sandbox)),-sr,-r)
 MACOSX.SIGN.id = $(if $(ID),$(ID),-)
-MACOSX.SIGN = $(strip $(MACOSX.src/)hbsign $(MACOSX.SIGN.flags) '$(MACOSX.SIGN.id)' $(MACOSX.xroot/)HandBrake.app)
+MACOSX.SIGN = $(strip $(MACOSX.src/)hbsign $(MACOSX.SIGN.flags) '$(MACOSX.SIGN.id)' $(MACOSX.xroot/)minibreak.app)
 
-MACOSX.NOTARIZE = $(strip $(MACOSX.src/)hbnotarize '$(USERNAME)' '$(TEAMID)' $(MACOSX.xroot/)HandBrake.app)
+MACOSX.NOTARIZE = $(strip $(MACOSX.src/)hbnotarize '$(USERNAME)' '$(TEAMID)' $(MACOSX.xroot/)minibreak.app)
 
 ###############################################################################
 ##
@@ -108,7 +108,7 @@ MACOSX.UB.more      = $(wordlist 2,999,$(MACOSX.UB.xcconfigs))
 
 MACOSX.UB.products/ = $(MACOSX.xroot/)
 
-MACOSX.UB.app/         = HandBrake.app/Contents/
+MACOSX.UB.app/         = minibreak.app/Contents/
 MACOSX.UB.frameworks/  = $(MACOSX.UB.app/)Frameworks/
 MACOSX.UB.xpcServices/ = $(MACOSX.UB.app/)XPCServices/
 
@@ -140,12 +140,12 @@ define MACOSX.UB.COMBINE
     $(RM.exe) -fr $(MACOSX.UB.products/)
     $(MKDIR.exe) -p $(MACOSX.UB.products/)
 
-    $(CP.exe) -R ub.$(MACOSX.UB.first)/$(MACOSX.UB.products/)HandBrake.app $(MACOSX.UB.products/).
+    $(CP.exe) -R ub.$(MACOSX.UB.first)/$(MACOSX.UB.products/)minibreak.app $(MACOSX.UB.products/).
     $(foreach n,$(MACOSX.UB.contents),$(call MACOSX.UB.BUILD.lipo,$n))
 
     @sync
     @echo ""
-    @echo "$@: { $(MACOSX.UB.xcconfigs) } combined -> $(MACOSX.UB.products/)HandBrake.app"
-    @echo "$@: UB executable size: `du -sh $(MACOSX.UB.products/)HandBrake.app | awk '{ print $$1 }'`"
+    @echo "$@: { $(MACOSX.UB.xcconfigs) } combined -> $(MACOSX.UB.products/)minibreak.app"
+    @echo "$@: UB executable size: `du -sh $(MACOSX.UB.products/)minibreak.app | awk '{ print $$1 }'`"
     @echo ""
 endef

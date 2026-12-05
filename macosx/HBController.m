@@ -870,7 +870,7 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 
     [self.titlePopUp removeAllItems];
     self.window.representedURL = nil;
-    self.window.title = NSLocalizedString(@"HandBrake", @"Main Window -> title");
+    self.window.title = NSLocalizedString(@"minibreak", @"Main Window -> title");
 
     // Clear the undo manager, we can't undo this action
     [self.window.undoManager removeAllActions];

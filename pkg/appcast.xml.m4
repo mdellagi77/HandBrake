@@ -2,7 +2,7 @@ dnl
 dnl This file is a template used to generate various appcast.xml files.
 dnl
 changequote(<<, >>)dnl
-include(<<handbrake.m4>>)dnl
+include(<<minibreak.m4>>)dnl
 changequote([, ])dnl
 dnl
 dnl

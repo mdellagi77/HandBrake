@@ -155,7 +155,7 @@ for TARGET in "${@}"; do
 
     TARGET="${TARGET#./}"
 
-    if [[ "${TARGET##*/}" == 'HandBrake.app' ]]; then
+    if [[ "${TARGET##*/}" == 'minibreak.app' ]]; then
         echo "${TARGET}:"
 
         find "${TARGET}"/Contents/Frameworks -type f -name ".DS_Store" -exec rm '{}' \; >/dev/null 2>&1

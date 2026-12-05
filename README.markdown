@@ -1,4 +1,4 @@
-# HandBrake [![macOS Build](https://github.com/HandBrake/HandBrake/workflows/macOS%20build/badge.svg)](https://github.com/HandBrake/HandBrake/actions?query=workflow%3A%22macOS+build%22)
+# minibreak [![macOS Build](https://github.com/HandBrake/HandBrake/workflows/macOS%20build/badge.svg)](https://github.com/HandBrake/HandBrake/actions?query=workflow%3A%22macOS+build%22)
 
 HandBrake is an open-source video transcoder available for macOS, licensed under the [GNU General Public License (GPL) Version 2](LICENSE).
 

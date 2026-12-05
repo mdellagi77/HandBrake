@@ -14,10 +14,10 @@
         <customObject id="-3" userLabel="Application" customClass="NSObject"/>
         <menu title="MainMenu" systemMenu="main" id="29" userLabel="MainMenu">
             <items>
-                <menuItem title="HandBrake" id="56">
-                    <menu key="submenu" title="HandBrake" systemMenu="apple" id="57">
+                <menuItem title="minibreak" id="56">
+                    <menu key="submenu" title="minibreak" systemMenu="apple" id="57">
                         <items>
-                            <menuItem title="About HandBrake" id="58">
+                            <menuItem title="About minibreak" id="58">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
                                     <action selector="orderFrontStandardAboutPanel:" target="-2" id="W6s-9y-dwJ"/>
@@ -45,7 +45,7 @@
                             <menuItem isSeparatorItem="YES" id="1900">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
-                            <menuItem title="Hide HandBrake" keyEquivalent="h" id="971">
+                            <menuItem title="Hide minibreak" keyEquivalent="h" id="971">
                                 <connections>
                                     <action selector="hide:" target="-2" id="972"/>
                                 </connections>
@@ -64,7 +64,7 @@
                             <menuItem isSeparatorItem="YES" id="196">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
-                            <menuItem title="Quit HandBrake" keyEquivalent="q" id="136">
+                            <menuItem title="Quit minibreak" keyEquivalent="q" id="136">
                                 <connections>
                                     <action selector="terminate:" target="-2" id="139"/>
                                 </connections>
@@ -339,7 +339,7 @@
                             <menuItem isSeparatorItem="YES" id="1193">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
-                            <menuItem title="HandBrake" keyEquivalent="1" id="2368">
+                            <menuItem title="minibreak" keyEquivalent="1" id="2368">
                                 <connections>
                                     <action selector="showMainWindow:" target="6lr-Yy-GMc" id="jt4-Bl-0zq"/>
                                 </connections>

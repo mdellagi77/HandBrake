@@ -20,16 +20,16 @@ macosx.clean:
 	$(call MACOSX.XCODE,HandBrake,clean)
 
 macosx.install:
-	$(RM.exe) -rf $(XCODE.prefix/)HandBrake.app
-	$(CP.exe) -R $(MACOSX.xroot/)HandBrake.app $(XCODE.prefix/)
+	$(RM.exe) -rf $(XCODE.prefix/)minibreak.app
+	$(CP.exe) -R $(MACOSX.xroot/)minibreak.app $(XCODE.prefix/)
 
 macosx.install-strip:
-	$(RM.exe) -rf $(XCODE.prefix/)HandBrake.app
-	$(CP.exe) -R $(MACOSX.xroot/)HandBrake.app $(XCODE.prefix/)
-	$(STRIP.exe) $(XCODE.prefix/)HandBrake.app/Contents/MacOS/HandBrake
+	$(RM.exe) -rf $(XCODE.prefix/)minibreak.app
+	$(CP.exe) -R $(MACOSX.xroot/)minibreak.app $(XCODE.prefix/)
+	$(STRIP.exe) $(XCODE.prefix/)minibreak.app/Contents/MacOS/HandBrake
 
 macosx.uninstall:
-	$(RM.exe) -rf $(XCODE.prefix/)HandBrake.app
+	$(RM.exe) -rf $(XCODE.prefix/)minibreak.app
 
 build: macosx.build
 ub: macosx.ub

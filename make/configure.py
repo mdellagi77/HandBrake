@@ -931,7 +931,7 @@ class Project( Action ):
     def __init__( self ):
         super( Project, self ).__init__( 'compute', 'project data' )
 
-        self.name          = 'HandBrake'
+        self.name          = 'minibreak'
         self.acro_lower    = 'hb'
         self.acro_upper    = 'HB'
         self.url_website   = 'https://handbrake.fr'
