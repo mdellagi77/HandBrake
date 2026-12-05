@@ -38,6 +38,7 @@
 @property (nonatomic) IBOutlet NSToolbarItem *pauseToolbarItem;
 
 @property (nonatomic, readonly) dispatch_queue_t sendQueue;
+@property (nonatomic) BOOL embedded;
 
 @end
 
@@ -112,9 +113,42 @@
     return _queue.undoManager;
 }
 
+- (NSViewController *)queueViewController
+{
+    // Make sure the queue window/nib has loaded and built its content controller.
+    [self window];
+    return _splitViewController;
+}
+
+- (void)prepareForEmbedding
+{
+    self.embedded = YES;
+    [self window];
+
+    if (_splitViewController.splitViewItems.count > 1)
+    {
+        _splitViewController.splitViewItems.lastObject.collapsed = YES;
+    }
+}
+
+- (NSWindow *)alertWindow
+{
+    return self.presentationWindow ?: self.window;
+}
+
+- (void)showWindow:(id)sender
+{
+    if (self.embedded)
+    {
+        return;
+    }
+    [super showWindow:sender];
+}
+
 - (void)windowDidLoad
 {
     self.window.tabbingMode = NSWindowTabbingModeDisallowed;
+    self.window.restorable = NO;
 
     if (@available (macOS 11, *))
     {
@@ -316,7 +350,7 @@
             NSString *alertTitle = [NSString stringWithFormat:NSLocalizedString(@"Stop This Encode and Remove It?", @"Queue Stop Alert -> stop and remove message")];
 
             // Which window to attach the sheet to?
-            NSWindow *targetWindow = self.window;
+            NSWindow *targetWindow = [self alertWindow];
 
             NSAlert *alert = [[NSAlert alloc] init];
             [alert setMessageText:alertTitle];
@@ -382,7 +416,7 @@
         NSString *alertTitle = [NSString stringWithFormat:NSLocalizedString(@"Stop This Encode and Edit It?", @"Queue Edit Alert -> stop and edit message")];
 
         // Which window to attach the sheet to?
-        NSWindow *docWindow = self.window;
+        NSWindow *docWindow = [self alertWindow];
 
         NSAlert *alert = [[NSAlert alloc] init];
         [alert setMessageText:alertTitle];
@@ -706,7 +740,7 @@ NSString * const HBQueueItemNotificationShowCategory = @"HBQueueItemNotification
 - (IBAction)cancelRip:(id)sender
 {
     // Which window to attach the sheet to?
-    NSWindow *window = self.window;
+    NSWindow *window = [self alertWindow];
     if ([sender respondsToSelector:@selector(window)])
     {
         window = [sender window];

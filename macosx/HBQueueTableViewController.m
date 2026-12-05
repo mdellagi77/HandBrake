@@ -50,11 +50,19 @@
 
     [NSNotificationCenter.defaultCenter addObserverForName:HBQueueDidAddItemNotification object:_queue queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification * _Nonnull note) {
         NSIndexSet *indexes = note.userInfo[HBQueueItemNotificationIndexesKey];
+        if (indexes.count == 0)
+        {
+            return;
+        }
         [self.tableView insertRowsAtIndexes:indexes withAnimation:NSTableViewAnimationSlideDown];
     }];
 
     [NSNotificationCenter.defaultCenter addObserverForName:HBQueueDidRemoveItemNotification object:_queue queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification * _Nonnull note) {
         NSIndexSet *indexes = note.userInfo[HBQueueItemNotificationIndexesKey];
+        if (indexes.count == 0 || indexes.firstIndex == NSNotFound)
+        {
+            return;
+        }
         [self.tableView removeRowsAtIndexes:indexes withAnimation:NSTableViewAnimationSlideUp];
         [self.tableView selectRowIndexes:[NSIndexSet indexSetWithIndex:indexes.firstIndex] byExtendingSelection:NO];
     }];

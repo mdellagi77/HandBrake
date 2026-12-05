@@ -116,31 +116,9 @@
     [_generator cancel];
 }
 
-- (BOOL)validateMenuItem:(NSMenuItem *)menuItem
-{
-    SEL action = menuItem.action;
-
-    if (action == @selector(selectPresetFromMenu:))
-    {
-        return [self.documentController validateMenuItem:menuItem];
-    }
-
-    return YES;
-}
-
-- (IBAction)selectDefaultPreset:(id)sender
-{
-    [self.documentController selectDefaultPreset:sender];
-}
-
 - (NSUndoManager *)windowWillReturnUndoManager:(NSWindow *)window
 {
     return self.documentController.window.undoManager;
-}
-
-- (IBAction)selectPresetFromMenu:(id)sender
-{
-    [self.documentController selectPresetFromMenu:sender];
 }
 
 - (void)setPicture:(HBPicture *)picture

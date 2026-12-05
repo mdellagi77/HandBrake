@@ -15,9 +15,7 @@ NS_ASSUME_NONNULL_BEGIN
 #define TOOLBAR_ADD      @"TOOLBAR_ADD"
 #define TOOLBAR_START    @"TOOLBAR_START"
 #define TOOLBAR_PAUSE    @"TOOLBAR_PAUSE"
-#define TOOLBAR_PRESET   @"TOOLBAR_PRESET"
 #define TOOLBAR_PREVIEW  @"TOOLBAR_PREVIEW"
-#define TOOLBAR_QUEUE    @"TOOLBAR_QUEUE"
 #define TOOLBAR_ACTIVITY @"TOOLBAR_ACTIVITY"
 
 @interface HBControllerToolbarDelegate : NSObject<NSToolbarDelegate>
@@ -26,7 +24,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)updateToolbarButtonsStateForScanCore:(HBState)state toolbar:(NSToolbar *)toolbar;
 - (void)updateToolbarButtonsState:(HBQueue *)queue toolbar:(NSToolbar *)toolbar;
-- (void)updateToolbarQueueBadge:(NSString *)value toolbar:(NSToolbar *)toolbar;
 
 @end
 

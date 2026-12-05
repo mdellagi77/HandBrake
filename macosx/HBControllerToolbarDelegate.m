@@ -146,17 +146,6 @@
         }
         return item;
     }
-    else if ([itemIdentifier isEqualToString:TOOLBAR_PRESET])
-    {
-        return [NSToolbarItem HB_toolbarItemWithIdentifier:itemIdentifier
-                                                     label:NSLocalizedString(@"Presets", @"Main Window Presets Toolbar Item")
-                                              paletteLabel:NSLocalizedString(@"Show Presets List", @"Main Window Presets Toolbar Item")
-                                                symbolName:@"slider.horizontal.3"
-                                                     image:@"presets"
-                                                     style:style | HBToolbarItemStyleButton
-                                                    target:self.target
-                                                    action:@selector(togglePresets:)];
-    }
     else if ([itemIdentifier isEqualToString:TOOLBAR_PREVIEW])
     {
         return [NSToolbarItem HB_toolbarItemWithIdentifier:itemIdentifier
@@ -167,17 +156,6 @@
                                                      style:style
                                                     target:self.target
                                                     action:@selector(showPreviewWindow:)];
-    }
-    else if ([itemIdentifier isEqualToString:TOOLBAR_QUEUE])
-    {
-        return [NSToolbarItem HB_toolbarItemWithIdentifier:itemIdentifier
-                                                     label:NSLocalizedString(@"Queue", @"Main Window Presets Toolbar Item")
-                                              paletteLabel:NSLocalizedString(@"Show Queue Window", @"Main Window Presets Toolbar Item")
-                                                symbolName:@"photo.stack"
-                                                     image:@"showqueue"
-                                                     style:style | HBToolbarItemStyleButton
-                                                    target:nil
-                                                    action:@selector(showQueueWindow:)];
     }
     else if ([itemIdentifier isEqualToString:TOOLBAR_ACTIVITY])
     {
@@ -195,12 +173,12 @@
 
 - (NSArray<NSToolbarItemIdentifier> *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar
 {
-    return @[TOOLBAR_OPEN, NSToolbarSpaceItemIdentifier, TOOLBAR_ADD, NSToolbarSpaceItemIdentifier, TOOLBAR_START, TOOLBAR_PAUSE, NSToolbarFlexibleSpaceItemIdentifier, TOOLBAR_PRESET, TOOLBAR_PREVIEW, TOOLBAR_QUEUE, TOOLBAR_ACTIVITY];
+    return @[TOOLBAR_OPEN, NSToolbarSpaceItemIdentifier, TOOLBAR_ADD, NSToolbarSpaceItemIdentifier, TOOLBAR_START, TOOLBAR_PAUSE, NSToolbarFlexibleSpaceItemIdentifier, TOOLBAR_PREVIEW, TOOLBAR_ACTIVITY];
 }
 
 - (NSArray<NSToolbarItemIdentifier> *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar
 {
-    return @[TOOLBAR_OPEN, TOOLBAR_ADD, TOOLBAR_START, TOOLBAR_PAUSE, TOOLBAR_PRESET, TOOLBAR_PREVIEW, TOOLBAR_QUEUE, TOOLBAR_ACTIVITY, NSToolbarSpaceItemIdentifier, NSToolbarFlexibleSpaceItemIdentifier];
+    return @[TOOLBAR_OPEN, TOOLBAR_ADD, TOOLBAR_START, TOOLBAR_PAUSE, TOOLBAR_PREVIEW, TOOLBAR_ACTIVITY, NSToolbarSpaceItemIdentifier, NSToolbarFlexibleSpaceItemIdentifier];
 }
 
 - (void)updateToolbarButtonsStateForScanCore:(HBState)state toolbar:(NSToolbar *)toolbar
@@ -253,10 +231,5 @@
     }
 }
 
-- (void)updateToolbarQueueBadge:(NSString *)value toolbar:(NSToolbar *)toolbar
-{
-    HBToolbarItem *queueToolbarItem = (HBToolbarItem *)[toolbar HB_toolbarItemWithIdentifier:TOOLBAR_QUEUE];
-    queueToolbarItem.HB_badgeValue = value;
-}
 
 @end

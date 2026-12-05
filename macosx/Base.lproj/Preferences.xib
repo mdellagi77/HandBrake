@@ -119,16 +119,6 @@
                                 <stackView distribution="fill" orientation="vertical" alignment="leading" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Y9P-zp-EOV">
                                     <rect key="frame" x="64" y="0.0" width="297" height="58"/>
                                     <subviews>
-                                        <button verticalHuggingPriority="750" verticalCompressionResistancePriority="751" translatesAutoresizingMaskIntoConstraints="NO" id="iHN-w6-93G">
-                                            <rect key="frame" x="0.0" y="44" width="250" height="14"/>
-                                            <buttonCell key="cell" type="check" title="Keep preset edits when selecting a new title" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="6Sg-su-vLd">
-                                                <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                                <font key="font" metaFont="smallSystem"/>
-                                            </buttonCell>
-                                            <connections>
-                                                <binding destination="61" name="value" keyPath="values.HBKeepPresetEdits" id="gtY-pm-oml"/>
-                                            </connections>
-                                        </button>
                                         <button verticalCompressionResistancePriority="751" translatesAutoresizingMaskIntoConstraints="NO" id="Qrf-by-Sdu">
                                             <rect key="frame" x="0.0" y="22" width="297" height="14"/>
                                             <buttonCell key="cell" type="check" title="Use same destination folder as source when possible" bezelStyle="regularSquare" imagePosition="left" alignment="left" controlSize="small" inset="2" id="wXE-Fz-Dru">

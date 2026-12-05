@@ -134,6 +134,8 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     HBCardView *previewCard = [self buildPreviewCard];
     HBCardView *timelineCard = [self buildTimelineCard];
 
+    [previewCard setContentHuggingPriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationVertical];
+
     [mainStack addArrangedSubview:videoCard];
     [mainStack addArrangedSubview:previewCard];
     [mainStack addArrangedSubview:timelineCard];
@@ -142,12 +144,12 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
         [mainStack.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:16],
         [mainStack.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-16],
         [mainStack.topAnchor constraintEqualToAnchor:view.topAnchor constant:16],
-        [mainStack.bottomAnchor constraintLessThanOrEqualToAnchor:view.bottomAnchor constant:-16],
+        [mainStack.bottomAnchor constraintEqualToAnchor:view.bottomAnchor constant:-16],
         [videoCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
         [previewCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
         [timelineCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
         [videoCard.heightAnchor constraintEqualToConstant:124],
-        [previewCard.heightAnchor constraintEqualToConstant:116],
+        [previewCard.heightAnchor constraintGreaterThanOrEqualToConstant:116],
         [timelineCard.heightAnchor constraintEqualToConstant:116],
         [self.encoderPopUp.widthAnchor constraintGreaterThanOrEqualToConstant:260],
         [self.qualitySlider.widthAnchor constraintGreaterThanOrEqualToConstant:300],

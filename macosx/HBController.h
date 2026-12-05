@@ -10,12 +10,15 @@
 
 @class HBAppDelegate;
 @class HBQueue;
+@class HBQueueController;
 
 NS_ASSUME_NONNULL_BEGIN
 
 @interface HBController : NSWindowController
 
 - (instancetype)initWithDelegate:(HBAppDelegate *)delegate queue:(HBQueue *)queue presetsManager:(HBPresetsManager *)manager;
+
+@property (nonatomic, weak, nullable) HBQueueController *queueController;
 
 - (void)launchAction;
 
@@ -33,16 +36,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (IBAction)toggleStartCancel:(id)sender;
 - (IBAction)togglePauseResume:(id)sender;
-- (IBAction)togglePresets:(id)sender;
-- (IBAction)selectPresetFromMenu:(id)sender;
-
-// Manage User presets
-- (IBAction)showAddPresetPanel:(id)sender;
-- (IBAction)showRenamePresetPanel:(id)sender;
-- (IBAction)selectDefaultPreset:(id)sender;
-
-- (IBAction)deletePreset:(id)sender;
-- (IBAction)reloadPreset:(id)sender;
 
 @end
 

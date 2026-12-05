@@ -11,7 +11,6 @@
 #import "HBQueue.h"
 
 #import "HBUtilities.h"
-#import "HBPresetsMenuBuilder.h"
 
 #import "HBPreferencesController.h"
 #import "HBQueueController.h"
@@ -25,8 +24,6 @@
 @interface HBAppDelegate () <NSMenuItemValidation>
 
 @property (nonatomic, strong) HBPresetsManager *presetsManager;
-@property (nonatomic, strong) HBPresetsMenuBuilder *presetsMenuBuilder;
-@property (nonatomic, unsafe_unretained) IBOutlet NSMenu *presetsMenu;
 
 @property (nonatomic, strong) HBPreferencesController *preferencesController;
 
@@ -68,6 +65,7 @@
         _queueController.delegate = self;
         _queueDockTileController = [[HBQueueDockTileController alloc] initWithQueue:_queue dockTile:NSApplication.sharedApplication.dockTile image:NSApplication.sharedApplication.applicationIconImage];
         _mainController = [[HBController alloc] initWithDelegate:self queue:_queue presetsManager:_presetsManager];
+        _mainController.queueController = _queueController;
     }
     return self;
 }
@@ -105,12 +103,6 @@
     }
 
 
-    self.presetsMenuBuilder = [[HBPresetsMenuBuilder alloc] initWithMenu:self.presetsMenu
-                                                                  action:@selector(selectPresetFromMenu:)
-                                                                    size:NSFont.systemFontSize
-                                                          presetsManager:self.presetsManager];
-    [self.presetsMenuBuilder build];
-
     // Open debug output window now if it was visible when HB was closed
     if ([ud boolForKey:@"OutputPanelIsOpen"])
     {
@@ -119,20 +111,10 @@
 
     // Now we re-check the queue array to see if there are
     // any remaining encodes to be done
-    if (self.queue.items.count)
-    {
-        [self showMainWindow:self];
-        [self showQueueWindow:self];
-    }
-    else
-    {
-        // Open queue window now if it was visible when HB was closed
-        if ([ud boolForKey:@"QueueWindowIsOpen"])
-        {
-            [self showQueueWindow:nil];
-        }
+    [self showMainWindow:self];
 
-        [self showMainWindow:self];
+    if (self.queue.items.count == 0)
+    {
         [self.mainController launchAction];
     }
 
@@ -182,7 +164,6 @@
     [self.presetsManager savePresets];
     [self cleanPreviews];
 
-    [NSUserDefaults.standardUserDefaults setBool:_queueController.window.isVisible forKey:@"QueueWindowIsOpen"];
     [NSUserDefaults.standardUserDefaults setBool:_outputPanel.window.isVisible forKey:@"OutputPanelIsOpen"];
 
     _mainController = nil;
@@ -208,8 +189,7 @@
         // Delegate the validation to the queue controller
         return [self.queueController validateMenuItem:menuItem];
     }
-    else if (action == @selector(showAddPresetPanel:) ||
-             action == @selector(showPreviewWindow:) ||
+    else if (action == @selector(showPreviewWindow:) ||
              action == @selector(browseSources:))
     {
         // Delegate the validation to the main controller
@@ -302,21 +282,6 @@
     [self.mainController browseSources:sender];
 }
 
-#pragma mark - Presets Menu actions
-
-/**
- * We use this method to recreate new, updated factory presets
- */
-- (IBAction)addFactoryPresets:(id)sender
-{
-    [self.presetsManager generateBuiltInPresets];
-}
-
-- (IBAction)reloadPreset:(id)sender
-{
-    [self.mainController reloadPreset:sender];
-}
-
 #pragma mark - Show Window Menu Items
 
 /**
@@ -330,14 +295,6 @@
     }
 
     [self.preferencesController showWindow:sender];
-}
-
-/**
- * Shows queue window.
- */
-- (IBAction)showQueueWindow:(id)sender
-{
-    [self.queueController showWindow:sender];
 }
 
 /**

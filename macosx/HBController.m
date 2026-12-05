@@ -16,16 +16,12 @@
 #import "HBQueue.h"
 #import "HBQueueWorker.h"
 
-#import "HBPresetsMenuBuilder.h"
 
 #import "HBVideoController.h"
 
 #import "HBPreviewController.h"
 #import "HBPreviewGenerator.h"
 
-#import "HBPresetsViewController.h"
-#import "HBAddPresetController.h"
-#import "HBRenamePresetController.h"
 
 #import "HBAutoNamer.h"
 #import "HBJob+HBAdditions.h"
@@ -36,7 +32,7 @@
 static void *HBControllerScanCoreContext = &HBControllerScanCoreContext;
 static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 
-@interface HBController () <HBPresetsViewControllerDelegate, HBTitleSelectionDelegate, NSMenuItemValidation, NSDraggingDestination, NSPopoverDelegate, NSPathControlDelegate>
+@interface HBController () <HBTitleSelectionDelegate, NSMenuItemValidation, NSDraggingDestination, NSPathControlDelegate>
 
 @property (nonatomic, readonly, strong) HBCore *core;
 @property (nonatomic, readonly, strong) HBAppDelegate *delegate;
@@ -76,13 +72,6 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 #pragma mark - Presets
 
 @property (nonatomic, readonly, strong) HBPresetsManager *presetManager;
-@property (nonatomic, readonly, strong) HBPresetsMenuBuilder *presetsMenuBuilder;
-@property (nonatomic, readonly, strong) HBPresetsViewController *presetView;
-
-@property (nonatomic, readonly, strong) NSPopover *presetsPopover;
-@property (nonatomic, strong) IBOutlet NSPopUpButton *presetsPopup;
-
-@property (nonatomic, nullable, strong) HBPreset *selectedPreset;
 @property (nonatomic, strong) HBPreset *currentPreset;
 
 #pragma mark - Open panel accessory view
@@ -100,6 +89,8 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 
 @property (nonatomic, readonly, weak) HBQueue *queue;
 @property (nonatomic) id observerToken;
+@property (nonatomic, strong, nullable) NSSplitView *mainSplitView;
+@property (nonatomic, strong, nullable) NSTextField *queueCountLabel;
 
 #define WINDOW_HEIGHT_OFFSET 30
 @property (nonatomic) IBOutlet NSTextField *statusField;
@@ -137,7 +128,6 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
         _queue = queue;
 
         _presetManager = manager;
-        _selectedPreset = manager.defaultPreset;
         _currentPreset = manager.defaultPreset;
 
         _scanSpecificTitleIdx = 1;
@@ -195,28 +185,13 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
     [self.window registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
     [self.videoPane registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
 
-    _presetView = [[HBPresetsViewController alloc] initWithPresetManager:self.presetManager];
-    _presetView.delegate = self;
-
-    // Set up the presets popover
-    _presetsPopover = [[NSPopover alloc] init];
-
-    _presetsPopover.contentViewController = self.presetView;
-    _presetsPopover.contentSize = NSMakeSize(300, 580);
-    _presetsPopover.animates = YES;
-
-    // AppKit will close the popover when the user interacts with a user interface element outside the popover.
-    // note that interacting with menus or panels that become key only when needed will not cause a transient popover to close.
-    _presetsPopover.behavior = NSPopoverBehaviorSemitransient;
-    _presetsPopover.delegate = self;
-
-    [self.presetView view];
-
     // Setup the video view controller
     _videoController = [[HBVideoController alloc] init];
     self.videoController.view.frame = self.videoPane.bounds;
     self.videoController.view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     [self.videoPane addSubview:self.videoController.view];
+
+    [self setUpQueueSidebar];
 
     // Add the observers
     [self.core addObserver:self forKeyPath:@"state"
@@ -254,13 +229,6 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 
     [self updateQueueUI];
 
-    // Presets menu
-    _presetsMenuBuilder = [[HBPresetsMenuBuilder alloc] initWithMenu:self.presetsPopup.menu
-                                                              action:@selector(selectPresetFromMenu:)
-                                                                size:[NSFont smallSystemFontSize]
-                                                      presetsManager:self.presetManager];
-    [self.presetsMenuBuilder build];
-
     // Log level
     [NSUserDefaultsController.sharedUserDefaultsController addObserver:self forKeyPath:@"values.LoggingLevel"
                                                                options:0 context:HBControllerLogLevelContext];
@@ -268,6 +236,160 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
     self.bottomConstrain.constant = -WINDOW_HEIGHT_OFFSET;
 
     [self.window recalculateKeyViewLoop];
+}
+
+#pragma mark - Queue sidebar
+
+- (void)setUpQueueSidebar
+{
+    if (self.queueController == nil)
+    {
+        return;
+    }
+
+    [self.queueController prepareForEmbedding];
+    self.queueController.presentationWindow = self.window;
+
+    NSViewController *queueViewController = [self.queueController queueViewController];
+    NSView *oldContentView = self.window.contentView;
+    NSRect oldFrame = oldContentView.frame;
+    CGFloat sidebarWidth = 340;
+
+    NSVisualEffectView *sidebar = [[NSVisualEffectView alloc] initWithFrame:NSMakeRect(0, 0, sidebarWidth, oldFrame.size.height)];
+    sidebar.material = NSVisualEffectMaterialSidebar;
+    sidebar.blendingMode = NSVisualEffectBlendingModeBehindWindow;
+    sidebar.state = NSVisualEffectStateActive;
+    sidebar.autoresizingMask = NSViewHeightSizable;
+
+    NSTextField *title = [NSTextField labelWithString:NSLocalizedString(@"QUEUE", @"Queue sidebar title")];
+    title.font = [NSFont systemFontOfSize:10 weight:NSFontWeightSemibold];
+    title.textColor = NSColor.secondaryLabelColor;
+    title.translatesAutoresizingMaskIntoConstraints = NO;
+
+    self.queueCountLabel = [NSTextField labelWithString:@""];
+    self.queueCountLabel.font = [NSFont systemFontOfSize:11 weight:NSFontWeightRegular];
+    self.queueCountLabel.textColor = NSColor.secondaryLabelColor;
+    self.queueCountLabel.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSButton *clearButton = [NSButton buttonWithTitle:NSLocalizedString(@"Clear", @"Queue sidebar clear button")
+                                               target:self
+                                               action:@selector(clearQueueSidebar:)];
+    clearButton.controlSize = NSControlSizeSmall;
+    clearButton.bezelStyle = NSBezelStyleRounded;
+    clearButton.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+    clearButton.translatesAutoresizingMaskIntoConstraints = NO;
+
+    NSBox *separator = [[NSBox alloc] initWithFrame:NSZeroRect];
+    separator.boxType = NSBoxSeparator;
+    separator.translatesAutoresizingMaskIntoConstraints = NO;
+
+    [sidebar addSubview:title];
+    [sidebar addSubview:self.queueCountLabel];
+    [sidebar addSubview:clearButton];
+    [sidebar addSubview:separator];
+
+    queueViewController.view.translatesAutoresizingMaskIntoConstraints = NO;
+    [sidebar addSubview:queueViewController.view];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [title.leadingAnchor constraintEqualToAnchor:sidebar.leadingAnchor constant:14],
+        [title.topAnchor constraintEqualToAnchor:sidebar.topAnchor constant:12],
+
+        [self.queueCountLabel.leadingAnchor constraintEqualToAnchor:title.leadingAnchor],
+        [self.queueCountLabel.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:1],
+        [self.queueCountLabel.trailingAnchor constraintLessThanOrEqualToAnchor:clearButton.leadingAnchor constant:-8],
+
+        [clearButton.trailingAnchor constraintEqualToAnchor:sidebar.trailingAnchor constant:-12],
+        [clearButton.centerYAnchor constraintEqualToAnchor:title.centerYAnchor],
+
+        [separator.leadingAnchor constraintEqualToAnchor:sidebar.leadingAnchor],
+        [separator.trailingAnchor constraintEqualToAnchor:sidebar.trailingAnchor],
+        [separator.topAnchor constraintEqualToAnchor:self.queueCountLabel.bottomAnchor constant:8],
+
+        [queueViewController.view.leadingAnchor constraintEqualToAnchor:sidebar.leadingAnchor],
+        [queueViewController.view.trailingAnchor constraintEqualToAnchor:sidebar.trailingAnchor],
+        [queueViewController.view.topAnchor constraintEqualToAnchor:separator.bottomAnchor],
+        [queueViewController.view.bottomAnchor constraintEqualToAnchor:sidebar.bottomAnchor],
+    ]];
+
+    CGFloat totalWidth = MIN(MAX(oldFrame.size.width, 1225), 1600);
+    CGFloat totalHeight = MIN(MAX(oldFrame.size.height, 600), 640);
+
+    NSSplitView *splitView = [[NSSplitView alloc] initWithFrame:NSMakeRect(0, 0, totalWidth, oldFrame.size.height)];
+    splitView.vertical = YES;
+    splitView.dividerStyle = NSSplitViewDividerStyleThin;
+    splitView.autosaveName = @"HBMainQueueSplitView";
+    splitView.identifier = @"HBMainQueueSplitViewIdentifier";
+
+    [splitView addArrangedSubview:oldContentView];
+    [splitView addArrangedSubview:sidebar];
+    [splitView setHoldingPriority:260 forSubviewAtIndex:0];
+    [splitView setHoldingPriority:250 forSubviewAtIndex:1];
+
+    self.window.contentView = splitView;
+    [self.window setContentSize:NSMakeSize(totalWidth, totalHeight)];
+    [self.window setContentMinSize:NSMakeSize(1100, 600)];
+    [splitView setPosition:totalWidth - sidebarWidth ofDividerAtIndex:0];
+
+    dispatch_async(dispatch_get_main_queue(), ^{
+        CGFloat width = splitView.bounds.size.width;
+        [splitView setPosition:MAX(700, width - 340) ofDividerAtIndex:0];
+    });
+
+    self.mainSplitView = splitView;
+
+    // The queue window itself is no longer used.
+    [self.queueController.window orderOut:nil];
+
+    for (NSString *name in @[HBQueueDidChangeStateNotification,
+                             HBQueueDidAddItemNotification,
+                             HBQueueDidRemoveItemNotification,
+                             HBQueueDidStartNotification,
+                             HBQueueDidCompleteNotification])
+    {
+        [NSNotificationCenter.defaultCenter addObserverForName:name
+                                                        object:_queue
+                                                         queue:NSOperationQueue.mainQueue
+                                                    usingBlock:^(NSNotification * _Nonnull note) {
+            [self updateQueueSidebarStatus];
+        }];
+    }
+
+    [self updateQueueSidebarStatus];
+}
+
+- (void)updateQueueSidebarStatus
+{
+    if (self.queueCountLabel == nil)
+    {
+        return;
+    }
+
+    NSUInteger pending = self.queue.pendingItemsCount;
+    NSString *status;
+    if (self.queue.isEncoding)
+    {
+        status = NSLocalizedString(@"Encoding…", @"Queue sidebar status");
+    }
+    else if (pending == 0)
+    {
+        status = NSLocalizedString(@"No encodes pending", @"Queue sidebar status");
+    }
+    else if (pending == 1)
+    {
+        status = NSLocalizedString(@"1 encode pending", @"Queue sidebar status");
+    }
+    else
+    {
+        status = [NSString stringWithFormat:NSLocalizedString(@"%lu encodes pending", @"Queue sidebar status"), (unsigned long)pending];
+    }
+
+    self.queueCountLabel.stringValue = status;
+}
+
+- (IBAction)clearQueueSidebar:(id)sender
+{
+    [self.queueController removeCompleted:sender];
 }
 
 #pragma mark - Drag & drop handling
@@ -349,9 +471,6 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 
     [self _touchBar_updateQueueButtonsState];
     [self _touchBar_validateUserInterfaceItems];
-
-    NSUInteger count = self.queue.pendingItemsCount;
-    [self.toolbarDelegate updateToolbarQueueBadge:count ? @(count).stringValue : @"" toolbar:self.window.toolbar];
 }
 
 - (void)enableUI:(BOOL)enabled
@@ -365,7 +484,6 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
         self.labelColor = [NSColor disabledControlTextColor];
     }
 
-    self.presetView.enabled = enabled;
 }
 
 - (void)setNilValueForKey:(NSString *)key
@@ -517,15 +635,10 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
     if (action == @selector(addToQueue:) ||
         action == @selector(addAllTitlesToQueue:) ||
         action == @selector(addTitlesToQueue:) ||
-        action == @selector(showAddPresetPanel:) ||
         action == @selector(revealDestinationItemsInFinder:) ||
         action == @selector(revealSourceItemsInFinder:))
     {
         return self.job && self.window.attachedSheet == nil;
-    }
-    if (action == @selector(selectDefaultPreset:))
-    {
-        return self.window.attachedSheet == nil;
     }
     if (action == @selector(togglePauseResume:))
     {
@@ -554,36 +667,6 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
         {
             return self.window.attachedSheet == nil;
         }
-    }
-    if (action == @selector(selectPresetFromMenu:))
-    {
-        if ([menuItem.representedObject isEqualTo:self.selectedPreset])
-        {
-            menuItem.state = NSControlStateValueOn;
-        }
-        else
-        {
-            menuItem.state = NSControlStateValueOff;
-        }
-        return (self.job != nil);
-    }
-    if (action == @selector(exportPreset:) ||
-        action == @selector(selectDefaultPreset:))
-    {
-        return self.job != nil;
-    }
-    if (action == @selector(deletePreset:) ||
-        action == @selector(setDefaultPreset:))
-    {
-        return self.job != nil && self.selectedPreset;
-    }
-    if (action == @selector(savePreset:))
-    {
-        return self.job != nil && self.selectedPreset && self.selectedPreset.isBuiltIn == NO;
-    }
-    if (action == @selector(showRenamePresetPanel:))
-    {
-        return self.selectedPreset && self.selectedPreset.isBuiltIn == NO;
     }
     if (action == @selector(switchToNextTitle:) ||
         action == @selector(switchToPreviousTitle:))
@@ -896,7 +979,6 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
                 job.undo = self.window.undoManager;
 
                 self.currentPreset = [self createPresetFromCurrentSettings];
-                self.selectedPreset = nil;
 
                 handler(YES);
             }
@@ -1503,167 +1585,7 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 	[self.previewController showWindow:sender];
 }
 
-#pragma mark - Presets View Controller Delegate
-
-- (void)selectionDidChange
-{
-    if (self.job)
-    {
-        BOOL success = [self doApplyPreset:self.presetView.selectedPreset];
-        if (success == YES)
-        {
-            self.selectedPreset = self.presetView.selectedPreset;
-        }
-    }
-    else
-    {
-        self.currentPreset = self.presetView.selectedPreset;
-        self.selectedPreset = self.presetView.selectedPreset;
-        [self.window.undoManager removeAllActions];
-    }
-}
-
-#pragma mark -  Presets
-
-- (BOOL)popoverShouldDetach:(NSPopover *)popover
-{
-    if (popover == self.presetsPopover)
-    {
-        return YES;
-    }
-
-    return NO;
-}
-
-- (void)popoverDidDetach:(NSPopover *)popover
-{
-    if (popover == self.presetsPopover)
-    {
-        self.presetView.showHeader = YES;
-    }
-}
-
-- (IBAction)togglePresets:(id)sender
-{
-    NSToolbarItem *presetsToolbarItem = [self.window.toolbar HB_visibleToolbarItemWithIdentifier:TOOLBAR_PRESET];
-
-    if (self.presetsPopover.isShown)
-    {
-        [self.presetsPopover close];
-    }
-    else
-    {
-        NSView *target = presetsToolbarItem.view.window ? presetsToolbarItem.view : self.window.contentView;
-        if (self.window.toolbar.visible && presetsToolbarItem)
-        {
-#ifdef MAC_OS_VERSION_14_0
-            if (@available (macOS 14, *))
-            {
-                [self.presetsPopover showRelativeToToolbarItem:presetsToolbarItem];
-                self.presetView.showHeader = NO;
-            }
-            else
-#endif
-            {
-                [self.presetsPopover showRelativeToRect:target.bounds ofView:target preferredEdge:NSMaxYEdge];
-            }
-        }
-        else
-        {
-            [self.presetsPopover showRelativeToRect:target.bounds ofView:target preferredEdge:NSMaxYEdge];
-        }
-    }
-}
-
-- (void)setSelectedPreset:(HBPreset *)selectedPreset
-{
-    if (selectedPreset != _selectedPreset)
-    {
-        [[self.window.undoManager prepareWithInvocationTarget:self] setSelectedPreset:_selectedPreset];
-        _selectedPreset = selectedPreset;
-    }
-}
-
-- (void)setCurrentPreset:(HBPreset *)currentPreset
-{
-    NSParameterAssert(currentPreset);
-
-    if (currentPreset != _currentPreset)
-    {
-        [[self.window.undoManager prepareWithInvocationTarget:self] setCurrentPreset:_currentPreset];
-        _currentPreset = currentPreset;
-    }
-}
-
-- (IBAction)reloadPreset:(id)sender
-{
-    HBPreset *preset = self.selectedPreset ? self.selectedPreset : self.currentPreset;
-    if (preset)
-    {
-        [self doApplyPreset:preset];
-    }
-}
-
-- (void)applyPreset:(HBPreset *)preset
-{
-    BOOL success = [self doApplyPreset:preset];
-    if (success == YES)
-    {
-        self.selectedPreset = preset;
-        self.presetView.selectedPreset = preset;
-    }
-}
-
-- (BOOL)doApplyPreset:(HBPreset *)preset
-{
-    BOOL success = NO;
-
-    if (self.job)
-    {
-        // Remove the job observer so we don't update the file name
-        // too many times while the preset is being applied
-        [self removeJobObservers];
-
-        NSError *error = nil;
-        success = [self.job applyPreset:preset error:&error];
-
-        [self addJobObservers];
-
-        if (success == NO)
-        {
-            [self presentError:error];
-        }
-        else
-        {
-            self.currentPreset = preset;
-            [self.autoNamer updateFileExtension];
-            // If Auto Naming is on, update the destination
-            [self.autoNamer updateFileName];
-            [self.videoController scheduleSizeEstimate];
-        }
-    }
-
-    return success;
-}
-
-- (IBAction)showAddPresetPanel:(id)sender
-{
-    [self.window HB_endEditing];
-
-    // Show the add panel
-    HBAddPresetController *addPresetController = [[HBAddPresetController alloc] initWithPreset:[self createPresetFromCurrentSettings]
-                                                                                 presetManager:self.presetManager
-                                                                                   customWidth:self.job.picture.maxWidth
-                                                                                  customHeight:self.job.picture.maxHeight
-                                                                           resolutionLimitMode:self.job.picture.resolutionLimitMode];
-
-    [self.window beginSheet:addPresetController.window completionHandler:^(NSModalResponse returnCode) {
-        if (returnCode == NSModalResponseOK)
-        {
-            [self applyPreset:addPresetController.preset];
-        }
-    }];
-}
+#pragma mark - Presets
 
 - (HBMutablePreset *)createPresetFromCurrentSettings
 {
@@ -1676,98 +1598,8 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 {
     if (self.job)
     {
-        if ([NSUserDefaults.standardUserDefaults boolForKey:HBKeepPresetEdits] == NO)
-        {
-            if (self.selectedPreset)
-            {
-                self.currentPreset = self.selectedPreset;
-            }
-        }
-        else
-        {
-            self.currentPreset = [self createPresetFromCurrentSettings];
-        }
+        self.currentPreset = [self createPresetFromCurrentSettings];
     }
-}
-
-- (IBAction)showRenamePresetPanel:(id)sender
-{
-    [self.window HB_endEditing];
-
-    __block HBRenamePresetController *renamePresetController = [[HBRenamePresetController alloc] initWithPreset:self.selectedPreset
-                                                                                                  presetManager:self.presetManager];
-    [self.window beginSheet:renamePresetController.window completionHandler:^(NSModalResponse returnCode) {
-        if (returnCode == NSModalResponseOK)
-        {
-            self.job.presetName = renamePresetController.preset.name;
-        }
-        renamePresetController = nil;
-    }];
-}
-
-#pragma mark - Import Export Preset(s)
-
-- (IBAction)exportPreset:(id)sender
-{
-    self.presetView.selectedPreset = self.selectedPreset;
-    [self.presetView exportPreset:sender];
-}
-
-- (IBAction)importPreset:(id)sender
-{
-    [self.presetView importPreset:sender];
-}
-
-#pragma mark - Preset Menu
-
-- (IBAction)selectDefaultPreset:(id)sender
-{
-    [self applyPreset:self.presetManager.defaultPreset];
-}
-
-- (IBAction)setDefaultPreset:(id)sender
-{
-    [self.presetManager setDefaultPreset:self.selectedPreset];
-}
-
-- (IBAction)savePreset:(id)sender
-{
-    [self.window HB_endEditing];
-
-    NSIndexPath *indexPath = [self.presetManager indexPathOfPreset:self.selectedPreset];
-    if (indexPath)
-    {
-        HBMutablePreset *preset = [self createPresetFromCurrentSettings];
-        preset.name = self.selectedPreset.name;
-        preset.isDefault = self.selectedPreset.isDefault;
-
-        [self.presetManager replacePresetAtIndexPath:indexPath withPreset:preset];
-
-        self.job.presetName = preset.name;
-        self.selectedPreset = preset;
-        self.presetView.selectedPreset = preset;
-
-        [self.presetManager savePresets];
-        [self.window.undoManager removeAllActions];
-    }
-}
-
-- (IBAction)deletePreset:(id)sender
-{
-    self.presetView.selectedPreset = self.selectedPreset;
-    [self.presetView deletePreset:self];
-}
-
-- (IBAction)insertCategory:(id)sender
-{
-    [self.presetView insertCategory:sender];
-}
-
-- (IBAction)selectPresetFromMenu:(id)sender
-{
-    // Retrieve the preset stored in the NSMenuItem
-    HBPreset *preset = [sender representedObject];
-    [self applyPreset:preset];
 }
 
 @end

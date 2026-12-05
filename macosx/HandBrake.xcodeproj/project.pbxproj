@@ -25,8 +25,6 @@
 		1C0695AF20BD193D001543DA /* libswresample.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1C0695AB20BD193D001543DA /* libswresample.a */; };
 		1C53DE8D20BD598D006BBCA8 /* libspeex.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1C280BF320BD58DD00D5ECC2 /* libspeex.a */; };
 		1C6D76561CD7733400F5B943 /* libharfbuzz.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1C15C82B1CD7722500368223 /* libharfbuzz.a */; };
-		1C7776A2202300DD001C31EB /* HBRenamePresetController.m in Sources */ = {isa = PBXBuildFile; fileRef = 1C7776A0202300DC001C31EB /* HBRenamePresetController.m */; };
-		1C7776A5202301D5001C31EB /* HBRenamePresetController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 1C7776A3202301D5001C31EB /* HBRenamePresetController.xib */; };
 		1CBC683520BE014800A26CC2 /* liblzma.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1CBC683320BE014800A26CC2 /* liblzma.a */; };
 		1CDCF0C4241F28D400FB62C6 /* libturbojpeg.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1CDCF0C1241F28D400FB62C6 /* libturbojpeg.a */; };
 		273F203C14ADBC210021BE6D /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 273F203B14ADBC210021BE6D /* Cocoa.framework */; };
@@ -55,16 +53,11 @@
 		A9150DAE243F7BE200694870 /* HBQueueDockTileController.m in Sources */ = {isa = PBXBuildFile; fileRef = A9150DAD243F7BE200694870 /* HBQueueDockTileController.m */; };
 		A916180E1C845161000556C6 /* NSDictionary+HBAdditions.m in Sources */ = {isa = PBXBuildFile; fileRef = A93B0DF71C804CF50051A3FA /* NSDictionary+HBAdditions.m */; };
 		A916C9921C84498F00C7B560 /* HBDockTextField.m in Sources */ = {isa = PBXBuildFile; fileRef = 46AB433415F98A2B009C0961 /* HBDockTextField.m */; };
-		A916C9931C8449A100C7B560 /* HBAddPresetController.m in Sources */ = {isa = PBXBuildFile; fileRef = A9E2FD251A21BC4A000E8D3F /* HBAddPresetController.m */; };
 		A916C9961C8449BE00C7B560 /* HBJobOutputFileWriter.m in Sources */ = {isa = PBXBuildFile; fileRef = A91AFD0E1A949472009BECED /* HBJobOutputFileWriter.m */; };
-		A916C9971C8449CA00C7B560 /* HBAudioDefaultsController.m in Sources */ = {isa = PBXBuildFile; fileRef = A932E26E198833920047D13E /* HBAudioDefaultsController.m */; };
 		A916C9981C8449DB00C7B560 /* HBTitleSelectionController.m in Sources */ = {isa = PBXBuildFile; fileRef = A9C183941A716B8F00C897C2 /* HBTitleSelectionController.m */; };
 		A916C9991C8449E200C7B560 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 273F20BD14ADC09F0021BE6D /* main.m */; };
 		A916C99B1C844A0800C7B560 /* HBTableView.m in Sources */ = {isa = PBXBuildFile; fileRef = A9EA43671A2210C400785E95 /* HBTableView.m */; };
 		A919992823003CFC0037F526 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A919992A23003CFC0037F526 /* Localizable.strings */; };
-		A91AD3401FB5D2FC00AEA822 /* HBAddCategoryController.m in Sources */ = {isa = PBXBuildFile; fileRef = A91AD33E1FB5D2FC00AEA822 /* HBAddCategoryController.m */; };
-		A91AD3441FB5D9A500AEA822 /* HBAddCategoryController.xib in Resources */ = {isa = PBXBuildFile; fileRef = A91AD3421FB5D9A500AEA822 /* HBAddCategoryController.xib */; };
-		A91AD3471FB5D9AA00AEA822 /* AddPreset.xib in Resources */ = {isa = PBXBuildFile; fileRef = A91AD3451FB5D9AA00AEA822 /* AddPreset.xib */; };
 		A91AFD0C1A948827009BECED /* HBOutputFileWriter.m in Sources */ = {isa = PBXBuildFile; fileRef = A91AFD0B1A948827009BECED /* HBOutputFileWriter.m */; };
 		A91CE27D1C7DA7320068F46F /* HBCore.m in Sources */ = {isa = PBXBuildFile; fileRef = A9DEC8731A23C87500C79B48 /* HBCore.m */; };
 		A91CE27F1C7DA7320068F46F /* HBTitle.m in Sources */ = {isa = PBXBuildFile; fileRef = A971281E1A2C75180088C076 /* HBTitle.m */; };
@@ -175,10 +168,8 @@
 		A93341EF243E15BE003A82C2 /* HandBrakeXPCService3.xpc in Copy Files */ = {isa = PBXBuildFile; fileRef = A93341D5243E158B003A82C2 /* HandBrakeXPCService3.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A93341F0243E15BE003A82C2 /* HandBrakeXPCService4.xpc in Copy Files */ = {isa = PBXBuildFile; fileRef = A93341E6243E158E003A82C2 /* HandBrakeXPCService4.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A93341F1243E15CE003A82C2 /* HandBrakeXPCService.xpc in Copy Files */ = {isa = PBXBuildFile; fileRef = A964D39522FDE8EE00DFCAEA /* HandBrakeXPCService.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		A939DD8B1FC8826A00135F2A /* HBPresetsMenuBuilder.m in Sources */ = {isa = PBXBuildFile; fileRef = A939DD8A1FC8826A00135F2A /* HBPresetsMenuBuilder.m */; };
 		A93CD3172C47CAFC00B11335 /* HBTitleSelectionRange.m in Sources */ = {isa = PBXBuildFile; fileRef = A93CD3162C47CAFC00B11335 /* HBTitleSelectionRange.m */; };
 		A93E0ED31972957000FD67FB /* HBVideoController.m in Sources */ = {isa = PBXBuildFile; fileRef = A93E0ED11972957000FD67FB /* HBVideoController.m */; };
-		A94006BA3073FE7900A6E0C3 /* HBAudioQualityCell.m in Sources */ = {isa = PBXBuildFile; fileRef = A94006B93073FE7900A6E0C3 /* HBAudioQualityCell.m */; };
 		A942B66D250BB1FE00049203 /* HBQueueActionItem.m in Sources */ = {isa = PBXBuildFile; fileRef = A942B66C250BB1FE00049203 /* HBQueueActionItem.m */; };
 		A94339262BA49E3600C4493F /* HBComboView.m in Sources */ = {isa = PBXBuildFile; fileRef = A94339252BA49E3600C4493F /* HBComboView.m */; };
 		A943874122ED911B005F701B /* HBJob+HBAdditions.m in Sources */ = {isa = PBXBuildFile; fileRef = A943874022ED911B005F701B /* HBJob+HBAdditions.m */; };
@@ -226,10 +217,7 @@
 		A97ED7FB22EC5E9300AEF29B /* HBQueueDetailsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A97ED7F922EC5E9300AEF29B /* HBQueueDetailsViewController.m */; };
 		A97ED7FC22EC5E9300AEF29B /* HBQueueDetailsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = A97ED7FA22EC5E9300AEF29B /* HBQueueDetailsViewController.xib */; };
 		A98036CD1CCA91DD007661AA /* HBAVPlayer.m in Sources */ = {isa = PBXBuildFile; fileRef = A98036CC1CCA91DD007661AA /* HBAVPlayer.m */; };
-		A98AA1CC301E5D1A004A898F /* HBAudioFiltersViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A98AA1BD301E5D1A004A898F /* HBAudioFiltersViewController.m */; };
-		A98AA1CD301E5D1A004A898F /* HBAudioFiltersViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = A98AA1CB301E5D1A004A898F /* HBAudioFiltersViewController.xib */; };
 		A98B8E241C7DD2A200B810C9 /* HBPresetCoding.h in Headers */ = {isa = PBXBuildFile; fileRef = A997D8EB1A4ABB0900E19B6F /* HBPresetCoding.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		A98C29C41977B10600AF5DED /* HBLanguagesSelection.m in Sources */ = {isa = PBXBuildFile; fileRef = A98C29C31977B10600AF5DED /* HBLanguagesSelection.m */; };
 		A9906B2C1A710920001D82D5 /* HBQueueController.m in Sources */ = {isa = PBXBuildFile; fileRef = A9906B2B1A710920001D82D5 /* HBQueueController.m */; };
 		A990C55322FF4FBA00E07CE2 /* HandBrakeKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A9736F021C7DA5FE008F1D18 /* HandBrakeKit.framework */; };
 		A992CA7F2C47B35C0087BF70 /* HBTitleSelectionRange.xib in Resources */ = {isa = PBXBuildFile; fileRef = A992CA7D2C47B35C0087BF70 /* HBTitleSelectionRange.xib */; };
@@ -245,10 +233,7 @@
 		A9A96B8520CAD2CC00A39AFB /* HBEncodingProgressHUDController.xib in Resources */ = {isa = PBXBuildFile; fileRef = A9A96B8720CAD2CC00A39AFB /* HBEncodingProgressHUDController.xib */; };
 		A9A96B8820CAD2D100A39AFB /* HBPlayerHUDController.xib in Resources */ = {isa = PBXBuildFile; fileRef = A9A96B8A20CAD2D100A39AFB /* HBPlayerHUDController.xib */; };
 		A9A96BAD20CAD5A200A39AFB /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = A9A96BAB20CAD5A100A39AFB /* MainMenu.xib */; };
-		A9A96BB020CAD5BD00A39AFB /* Presets.xib in Resources */ = {isa = PBXBuildFile; fileRef = A9A96BAE20CAD5BD00A39AFB /* Presets.xib */; };
 		A9A96BB620CAD5D600A39AFB /* HBTitleSelection.xib in Resources */ = {isa = PBXBuildFile; fileRef = A9A96BB420CAD5D600A39AFB /* HBTitleSelection.xib */; };
-		A9A96BC820CAD61000A39AFB /* AudioDefaults.xib in Resources */ = {isa = PBXBuildFile; fileRef = A9A96BC620CAD61000A39AFB /* AudioDefaults.xib */; };
-		A9A96BCE20CAD61F00A39AFB /* SubtitlesDefaults.xib in Resources */ = {isa = PBXBuildFile; fileRef = A9A96BCC20CAD61F00A39AFB /* SubtitlesDefaults.xib */; };
 		A9A96BD420CAD63000A39AFB /* Queue.xib in Resources */ = {isa = PBXBuildFile; fileRef = A9A96BD220CAD63000A39AFB /* Queue.xib */; };
 		A9A96BD720CAD64300A39AFB /* HBCroppingView.xib in Resources */ = {isa = PBXBuildFile; fileRef = A9A96BD520CAD64200A39AFB /* HBCroppingView.xib */; };
 		A9A96BDA20CAD64B00A39AFB /* PicturePreview.xib in Resources */ = {isa = PBXBuildFile; fileRef = A9A96BD820CAD64B00A39AFB /* PicturePreview.xib */; };
@@ -258,7 +243,6 @@
 		A9AB9AA5211819A500BB3C7E /* VideoToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A9AB9AA4211819A500BB3C7E /* VideoToolbox.framework */; };
 		A9ABD1A61E2A0F0700EC8B65 /* CoreText.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A9ABD1A51E2A0F0700EC8B65 /* CoreText.framework */; };
 		A9ABD1AA1E2A0F8F00EC8B65 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A9ABD1A81E2A0F8200EC8B65 /* CoreGraphics.framework */; };
-		A9B06AB33013B79700DD5627 /* HBFiltersCellView.m in Sources */ = {isa = PBXBuildFile; fileRef = A9B06AB23013B79700DD5627 /* HBFiltersCellView.m */; };
 		A9B304892671288D001FFEDE /* HBDirectUtilities.h in Headers */ = {isa = PBXBuildFile; fileRef = A9B304882671288D001FFEDE /* HBDirectUtilities.h */; };
 		A9B3B63922E2EA58001CEB9A /* HBQueueItemWorkingView.m in Sources */ = {isa = PBXBuildFile; fileRef = A9B3B63822E2EA58001CEB9A /* HBQueueItemWorkingView.m */; };
 		A9B5568522FFE4870050D582 /* HBRedirect.m in Sources */ = {isa = PBXBuildFile; fileRef = A954010222FF397000F83A5F /* HBRedirect.m */; };
@@ -277,7 +261,6 @@
 		A9C3A8F8278DFFC900839EDF /* libzimg.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A9935867256C349B00A6875E /* libzimg.a */; };
 		A9C61F9E22E31CDB00C28E7C /* HBFlippedClipView.m in Sources */ = {isa = PBXBuildFile; fileRef = A9C61F9D22E31CDB00C28E7C /* HBFlippedClipView.m */; };
 		A9CE0A921F57EC3400724577 /* HBImageUtilities.m in Sources */ = {isa = PBXBuildFile; fileRef = A9CE0A911F57EC3400724577 /* HBImageUtilities.m */; };
-		A9CF25F71990D6820023F727 /* HBPresetsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A9CF25F61990D6820023F727 /* HBPresetsViewController.m */; };
 		A9D0FA771C1C284D0003F2A9 /* HBFocusRingView.m in Sources */ = {isa = PBXBuildFile; fileRef = A9D0FA761C1C284D0003F2A9 /* HBFocusRingView.m */; };
 		A9D1E41718262364002F6424 /* HBPreviewGenerator.m in Sources */ = {isa = PBXBuildFile; fileRef = A9D1E41618262364002F6424 /* HBPreviewGenerator.m */; };
 		A9D2BA6C2B8DFAB400E0B2B9 /* HBPreferencesWindow.m in Sources */ = {isa = PBXBuildFile; fileRef = A9D2BA6B2B8DFAB400E0B2B9 /* HBPreferencesWindow.m */; };
@@ -294,7 +277,6 @@
 		A9E1468316BC2AD800C307BC /* PrevTemplate.pdf in Resources */ = {isa = PBXBuildFile; fileRef = A9E1467F16BC2AD800C307BC /* PrevTemplate.pdf */; };
 		A9E52CD8218DD52B00E17B86 /* ExceptionAlert.xib in Resources */ = {isa = PBXBuildFile; fileRef = A9E52CD6218DD52A00E17B86 /* ExceptionAlert.xib */; };
 		A9F217E61E2F934C00C10C6E /* container-migration.plist in Resources */ = {isa = PBXBuildFile; fileRef = A9F217E51E2F934C00C10C6E /* container-migration.plist */; };
-		A9F472891976B7F30009EC65 /* HBSubtitlesDefaultsController.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F472871976B7F30009EC65 /* HBSubtitlesDefaultsController.m */; };
 		A9F5AD6A30BD9C8500C6DD4B /* BuildFile in Resources */ = {isa = PBXBuildFile; };
 		A9F7102619A475EC00F61301 /* HBDockTile.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F7102519A475EC00F61301 /* HBDockTile.m */; };
 		D0DC8F69233159C700C12A24 /* libdav1d.a in Frameworks */ = {isa = PBXBuildFile; fileRef = D0DC8F672331573500C12A24 /* libdav1d.a */; };
@@ -430,8 +412,6 @@
 		1C0695AB20BD193D001543DA /* libswresample.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libswresample.a; path = external/contrib/lib/libswresample.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C15C82B1CD7722500368223 /* libharfbuzz.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libharfbuzz.a; path = external/contrib/lib/libharfbuzz.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C280BF320BD58DD00D5ECC2 /* libspeex.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libspeex.a; path = external/contrib/lib/libspeex.a; sourceTree = BUILT_PRODUCTS_DIR; };
-		1C7776A0202300DC001C31EB /* HBRenamePresetController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HBRenamePresetController.m; sourceTree = "<group>"; };
-		1C7776A1202300DC001C31EB /* HBRenamePresetController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HBRenamePresetController.h; sourceTree = "<group>"; };
 		1CBC683320BE014800A26CC2 /* liblzma.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = liblzma.a; path = external/contrib/lib/liblzma.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		1CDCF0C1241F28D400FB62C6 /* libturbojpeg.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libturbojpeg.a; path = external/contrib/lib/libturbojpeg.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		22CC9E74191EBEA500C69D81 /* libx265.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libx265.a; path = external/contrib/lib/libx265.a; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -498,8 +478,6 @@
 		A90713BD2242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A90713C12242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/HBEncodingProgressHUDController.strings; sourceTree = "<group>"; };
 		A90713C22242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/HBTitleSelection.strings; sourceTree = "<group>"; };
-		A90713C32242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Presets.strings; sourceTree = "<group>"; };
-		A90713C42242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/AddPreset.strings; sourceTree = "<group>"; };
 		A90713C52242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/HBPreviewViewController.strings; sourceTree = "<group>"; };
 		A90713C62242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/ExceptionAlert.strings; sourceTree = "<group>"; };
 		A90713C72242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/MainMenu.strings; sourceTree = "<group>"; };
@@ -507,28 +485,12 @@
 		A90713CC2242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/MainWindow.strings; sourceTree = "<group>"; };
 		A90713CD2242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Preferences.strings; sourceTree = "<group>"; };
 		A90713CE2242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/HBPictureHUDController.strings; sourceTree = "<group>"; };
-		A90713D02242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/HBRenamePresetController.strings; sourceTree = "<group>"; };
 		A90713D12242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/OutputPanel.strings; sourceTree = "<group>"; };
-		A90713D22242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/HBAddCategoryController.strings; sourceTree = "<group>"; };
 		A90713D42242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/PicturePreview.strings; sourceTree = "<group>"; };
-		A90713D52242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/SubtitlesDefaults.strings; sourceTree = "<group>"; };
 		A90713D62242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Queue.strings; sourceTree = "<group>"; };
-		A90713D72242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/AudioDefaults.strings; sourceTree = "<group>"; };
 		A90713D92242693B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/HBPlayerHUDController.strings; sourceTree = "<group>"; };
 		A90713DB2242697B00372AA0 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A90713DF22426AD100372AA0 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/ExceptionAlert.strings; sourceTree = "<group>"; };
-		A907ED5330BD96BD0007496D /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/HBAudioFiltersViewController.strings; sourceTree = "<group>"; };
-		A907ED5430BD96C00007496D /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/HBAudioFiltersViewController.strings; sourceTree = "<group>"; };
-		A907ED5530BD96C10007496D /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/HBAudioFiltersViewController.strings; sourceTree = "<group>"; };
-		A907ED5630BD96C40007496D /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/HBAudioFiltersViewController.strings; sourceTree = "<group>"; };
-		A907ED5730BD96C70007496D /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/HBAudioFiltersViewController.strings; sourceTree = "<group>"; };
-		A907ED5A30BD97090007496D /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/HBAudioFiltersViewController.strings; sourceTree = "<group>"; };
-		A907ED5B30BD970B0007496D /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/HBAudioFiltersViewController.strings; sourceTree = "<group>"; };
-		A907ED5C30BD970D0007496D /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/HBAudioFiltersViewController.strings; sourceTree = "<group>"; };
-		A907ED5D30BD97100007496D /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/HBAudioFiltersViewController.strings; sourceTree = "<group>"; };
-		A907ED5E30BD97120007496D /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/HBAudioFiltersViewController.strings; sourceTree = "<group>"; };
-		A907ED5F30BD97140007496D /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/HBAudioFiltersViewController.strings; sourceTree = "<group>"; };
-		A907ED6130BD97430007496D /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/HBAudioFiltersViewController.strings; sourceTree = "<group>"; };
 		A90A0CAD1988D57200DA65CE /* HBAudioTrackPreset.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBAudioTrackPreset.h; sourceTree = "<group>"; };
 		A90A0CAE1988D57200DA65CE /* HBAudioTrackPreset.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBAudioTrackPreset.m; sourceTree = "<group>"; };
 		A91017B21A64440A00039BFB /* HBSubtitles.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBSubtitles.h; sourceTree = "<group>"; };
@@ -547,8 +509,6 @@
 		A919992B23003D710037F526 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A919992C23003D720037F526 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A919992D23003D730037F526 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
-		A91AD33D1FB5D2FC00AEA822 /* HBAddCategoryController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HBAddCategoryController.h; sourceTree = "<group>"; };
-		A91AD33E1FB5D2FC00AEA822 /* HBAddCategoryController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HBAddCategoryController.m; sourceTree = "<group>"; };
 		A91AFD0A1A948827009BECED /* HBOutputFileWriter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBOutputFileWriter.h; sourceTree = "<group>"; };
 		A91AFD0B1A948827009BECED /* HBOutputFileWriter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBOutputFileWriter.m; sourceTree = "<group>"; };
 		A91AFD0D1A949472009BECED /* HBJobOutputFileWriter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBJobOutputFileWriter.h; sourceTree = "<group>"; };
@@ -585,15 +545,11 @@
 		A9294CC71DC4BBF7004D3415 /* HBJob+Private.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "HBJob+Private.h"; sourceTree = "<group>"; };
 		A92B148020CA9F7600146FD8 /* HBHUDView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBHUDView.h; sourceTree = "<group>"; };
 		A92B148120CA9F7600146FD8 /* HBHUDView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBHUDView.m; sourceTree = "<group>"; };
-		A932E26D198833920047D13E /* HBAudioDefaultsController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBAudioDefaultsController.h; sourceTree = "<group>"; };
-		A932E26E198833920047D13E /* HBAudioDefaultsController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBAudioDefaultsController.m; sourceTree = "<group>"; };
 		A932E271198834130047D13E /* HBAudioDefaults.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBAudioDefaults.h; sourceTree = "<group>"; };
 		A932E272198834130047D13E /* HBAudioDefaults.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBAudioDefaults.m; sourceTree = "<group>"; };
 		A93341C4243E1583003A82C2 /* HandBrakeXPCService2.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = HandBrakeXPCService2.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
 		A93341D5243E158B003A82C2 /* HandBrakeXPCService3.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = HandBrakeXPCService3.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
 		A93341E6243E158E003A82C2 /* HandBrakeXPCService4.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = HandBrakeXPCService4.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
-		A939DD891FC8826A00135F2A /* HBPresetsMenuBuilder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HBPresetsMenuBuilder.h; sourceTree = "<group>"; };
-		A939DD8A1FC8826A00135F2A /* HBPresetsMenuBuilder.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HBPresetsMenuBuilder.m; sourceTree = "<group>"; };
 		A93B0DF61C804CF50051A3FA /* NSDictionary+HBAdditions.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSDictionary+HBAdditions.h"; sourceTree = "<group>"; };
 		A93B0DF71C804CF50051A3FA /* NSDictionary+HBAdditions.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSDictionary+HBAdditions.m"; sourceTree = "<group>"; };
 		A93CD3152C47CAFC00B11335 /* HBTitleSelectionRange.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HBTitleSelectionRange.h; sourceTree = "<group>"; };
@@ -602,8 +558,6 @@
 		A93E0ED11972957000FD67FB /* HBVideoController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBVideoController.m; sourceTree = "<group>"; };
 		A93FD4731A62ABE800A6AC43 /* HBAudio.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBAudio.h; sourceTree = "<group>"; };
 		A93FD4741A62ABE800A6AC43 /* HBAudio.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBAudio.m; sourceTree = "<group>"; };
-		A94006B83073FE7900A6E0C3 /* HBAudioQualityCell.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HBAudioQualityCell.h; sourceTree = "<group>"; };
-		A94006B93073FE7900A6E0C3 /* HBAudioQualityCell.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HBAudioQualityCell.m; sourceTree = "<group>"; };
 		A941ACB91CD75B4E0029D06A /* HBHUD.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBHUD.h; sourceTree = "<group>"; };
 		A942B668250BA70400049203 /* HBQueueItem.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HBQueueItem.h; sourceTree = "<group>"; };
 		A942B66B250BB1FE00049203 /* HBQueueActionItem.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HBQueueActionItem.h; sourceTree = "<group>"; };
@@ -661,20 +615,14 @@
 		A96127E222E09ADD0086E6DC /* HBQueueTableViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HBQueueTableViewController.m; sourceTree = "<group>"; };
 		A9637D9120F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/HBEncodingProgressHUDController.strings; sourceTree = "<group>"; };
 		A9637D9220F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/HBTitleSelection.strings; sourceTree = "<group>"; };
-		A9637D9320F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Presets.strings; sourceTree = "<group>"; };
-		A9637D9420F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/AddPreset.strings; sourceTree = "<group>"; };
 		A9637D9520F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/HBPreviewViewController.strings; sourceTree = "<group>"; };
 		A9637D9620F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/MainMenu.strings; sourceTree = "<group>"; };
 		A9637D9920F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/HBCroppingView.strings; sourceTree = "<group>"; };
 		A9637D9B20F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/MainWindow.strings; sourceTree = "<group>"; };
 		A9637D9C20F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Preferences.strings; sourceTree = "<group>"; };
 		A9637D9D20F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/HBPictureHUDController.strings; sourceTree = "<group>"; };
-		A9637D9F20F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/HBRenamePresetController.strings; sourceTree = "<group>"; };
 		A9637DA020F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/OutputPanel.strings; sourceTree = "<group>"; };
-		A9637DA120F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/HBAddCategoryController.strings; sourceTree = "<group>"; };
 		A9637DA320F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/PicturePreview.strings; sourceTree = "<group>"; };
-		A9637DA420F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/SubtitlesDefaults.strings; sourceTree = "<group>"; };
-		A9637DA620F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/AudioDefaults.strings; sourceTree = "<group>"; };
 		A9637DA720F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Queue.strings; sourceTree = "<group>"; };
 		A9637DA920F7A252001EAE7C /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/HBPlayerHUDController.strings; sourceTree = "<group>"; };
 		A963D9962349D5E7001ED0EC /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/HBQueueTableViewController.strings; sourceTree = "<group>"; };
@@ -728,11 +676,6 @@
 		A9884FA8243E545400B61738 /* HandBrakeXPCService4.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = HandBrakeXPCService4.plist; sourceTree = "<group>"; };
 		A988AF9B1BC7C35F00932543 /* HBChapter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBChapter.h; sourceTree = "<group>"; };
 		A988AF9C1BC7C35F00932543 /* HBChapter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBChapter.m; sourceTree = "<group>"; };
-		A98AA1BC301E5D1A004A898F /* HBAudioFiltersViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HBAudioFiltersViewController.h; sourceTree = "<group>"; };
-		A98AA1BD301E5D1A004A898F /* HBAudioFiltersViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HBAudioFiltersViewController.m; sourceTree = "<group>"; };
-		A98AA1BE301E5D1A004A898F /* HBTrackTitleViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = HBTrackTitleViewController.xib; path = Base.lproj/HBAudioFiltersViewController.xib; sourceTree = "<group>"; };
-		A98C29C21977B10600AF5DED /* HBLanguagesSelection.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBLanguagesSelection.h; sourceTree = "<group>"; };
-		A98C29C31977B10600AF5DED /* HBLanguagesSelection.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBLanguagesSelection.m; sourceTree = "<group>"; };
 		A98F38041C7DCA7E00E469C8 /* HBStateFormatter+Private.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "HBStateFormatter+Private.h"; sourceTree = "<group>"; };
 		A98FD5941B19C6E400FCC7A5 /* HBTitle+Private.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "HBTitle+Private.h"; sourceTree = "<group>"; };
 		A9906B2B1A710920001D82D5 /* HBQueueController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBQueueController.m; sourceTree = "<group>"; };
@@ -759,14 +702,8 @@
 		A9A96B8320CAD2C200A39AFB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/HBPictureHUDController.xib; sourceTree = "<group>"; };
 		A9A96B8620CAD2CC00A39AFB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/HBEncodingProgressHUDController.xib; sourceTree = "<group>"; };
 		A9A96B8920CAD2D100A39AFB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/HBPlayerHUDController.xib; sourceTree = "<group>"; };
-		A9A96B8B20CAD2DB00A39AFB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/AddPreset.xib; sourceTree = "<group>"; };
-		A9A96B8C20CAD2E700A39AFB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/HBAddCategoryController.xib; sourceTree = "<group>"; };
-		A9A96B8D20CAD2EE00A39AFB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/HBRenamePresetController.xib; sourceTree = "<group>"; };
 		A9A96BAC20CAD5A100A39AFB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/MainMenu.xib; sourceTree = "<group>"; };
-		A9A96BAF20CAD5BD00A39AFB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/Presets.xib; sourceTree = "<group>"; };
 		A9A96BB520CAD5D600A39AFB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/HBTitleSelection.xib; sourceTree = "<group>"; };
-		A9A96BC720CAD61000A39AFB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/AudioDefaults.xib; sourceTree = "<group>"; };
-		A9A96BCD20CAD61F00A39AFB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/SubtitlesDefaults.xib; sourceTree = "<group>"; };
 		A9A96BD320CAD63000A39AFB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/Queue.xib; sourceTree = "<group>"; };
 		A9A96BD620CAD64200A39AFB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/HBCroppingView.xib; sourceTree = "<group>"; };
 		A9A96BD920CAD64B00A39AFB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/PicturePreview.xib; sourceTree = "<group>"; };
@@ -781,8 +718,6 @@
 		A9AB9AA721181CC700BB3C7E /* CoreVideo.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreVideo.framework; path = System/Library/Frameworks/CoreVideo.framework; sourceTree = SDKROOT; };
 		A9ABD1A51E2A0F0700EC8B65 /* CoreText.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreText.framework; path = System/Library/Frameworks/CoreText.framework; sourceTree = SDKROOT; };
 		A9ABD1A81E2A0F8200EC8B65 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
-		A9B06AB13013B79700DD5627 /* HBFiltersCellView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HBFiltersCellView.h; sourceTree = "<group>"; };
-		A9B06AB23013B79700DD5627 /* HBFiltersCellView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HBFiltersCellView.m; sourceTree = "<group>"; };
 		A9B304882671288D001FFEDE /* HBDirectUtilities.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HBDirectUtilities.h; sourceTree = "<group>"; };
 		A9B34D74197696FE00871B7D /* DiskArbitration.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = DiskArbitration.framework; path = System/Library/Frameworks/DiskArbitration.framework; sourceTree = SDKROOT; };
 		A9B3B63722E2EA58001CEB9A /* HBQueueItemWorkingView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HBQueueItemWorkingView.h; sourceTree = "<group>"; };
@@ -814,8 +749,6 @@
 		A9CE0A931F57EC4600724577 /* HBImageUtilities.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HBImageUtilities.h; sourceTree = "<group>"; };
 		A9CF25F21990D64E0023F727 /* HBPreset.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBPreset.h; sourceTree = "<group>"; };
 		A9CF25F31990D64E0023F727 /* HBPreset.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBPreset.m; sourceTree = "<group>"; };
-		A9CF25F51990D6820023F727 /* HBPresetsViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBPresetsViewController.h; sourceTree = "<group>"; };
-		A9CF25F61990D6820023F727 /* HBPresetsViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBPresetsViewController.m; sourceTree = "<group>"; };
 		A9D0FA751C1C284D0003F2A9 /* HBFocusRingView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBFocusRingView.h; sourceTree = "<group>"; };
 		A9D0FA761C1C284D0003F2A9 /* HBFocusRingView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBFocusRingView.m; sourceTree = "<group>"; };
 		A9D1E41618262364002F6424 /* HBPreviewGenerator.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBPreviewGenerator.m; sourceTree = "<group>"; };
@@ -826,21 +759,15 @@
 		A9D363502209C08500D8EFEA /* HBQueueItemView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBQueueItemView.m; sourceTree = "<group>"; };
 		A9D3E2F3234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/HBPictureHUDController.strings; sourceTree = "<group>"; };
 		A9D3E2F7234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Localizable.strings; sourceTree = "<group>"; };
-		A9D3E2F8234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Presets.strings; sourceTree = "<group>"; };
 		A9D3E2F9234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/MainMenu.strings; sourceTree = "<group>"; };
 		A9D3E2FA234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/HBPlayerHUDController.strings; sourceTree = "<group>"; };
-		A9D3E2FB234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/HBAddCategoryController.strings; sourceTree = "<group>"; };
 		A9D3E2FD234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/HBQueueTableViewController.strings; sourceTree = "<group>"; };
-		A9D3E2FE234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/AddPreset.strings; sourceTree = "<group>"; };
 		A9D3E300234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/PicturePreview.strings; sourceTree = "<group>"; };
-		A9D3E301234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/AudioDefaults.strings; sourceTree = "<group>"; };
 		A9D3E302234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/MainWindow.strings; sourceTree = "<group>"; };
 		A9D3E303234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/HBCroppingView.strings; sourceTree = "<group>"; };
 		A9D3E306234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Queue.strings; sourceTree = "<group>"; };
 		A9D3E307234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/HBTitleSelection.strings; sourceTree = "<group>"; };
-		A9D3E308234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/HBRenamePresetController.strings; sourceTree = "<group>"; };
 		A9D3E309234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/HBPreviewViewController.strings; sourceTree = "<group>"; };
-		A9D3E30A234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/SubtitlesDefaults.strings; sourceTree = "<group>"; };
 		A9D3E30D234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/HBQueueInfoViewController.strings; sourceTree = "<group>"; };
 		A9D3E30E234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Preferences.strings; sourceTree = "<group>"; };
 		A9D3E30F234A119400F39385 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/OutputPanel.strings; sourceTree = "<group>"; };
@@ -872,8 +799,6 @@
 		A9E1467F16BC2AD800C307BC /* PrevTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = PrevTemplate.pdf; sourceTree = "<group>"; };
 		A9E165511C523016003EF30E /* libavfilter.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libavfilter.a; path = external/contrib/lib/libavfilter.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		A9E2612B30889EF100DD6520 /* libhvf.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libhvf.tbd; path = usr/lib/libhvf.tbd; sourceTree = SDKROOT; };
-		A9E2FD241A21BC4A000E8D3F /* HBAddPresetController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBAddPresetController.h; sourceTree = "<group>"; };
-		A9E2FD251A21BC4A000E8D3F /* HBAddPresetController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBAddPresetController.m; sourceTree = "<group>"; };
 		A9E34AD4297871FE00C5DD82 /* libdovi.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libdovi.a; path = external/contrib/lib/libdovi.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		A9E52CD7218DD52A00E17B86 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/ExceptionAlert.xib; sourceTree = "<group>"; };
 		A9E8F80423003B2F00AA14E9 /* HandBrakeXPCService1.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = HandBrakeXPCService1.plist; sourceTree = "<group>"; };
@@ -881,16 +806,12 @@
 		A9EA43671A2210C400785E95 /* HBTableView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBTableView.m; sourceTree = "<group>"; };
 		A9F217E41E2F897D00C10C6E /* HandBrake.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HandBrake.entitlements; sourceTree = "<group>"; };
 		A9F217E51E2F934C00C10C6E /* container-migration.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "container-migration.plist"; sourceTree = "<group>"; };
-		A9F472861976B7F30009EC65 /* HBSubtitlesDefaultsController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBSubtitlesDefaultsController.h; sourceTree = "<group>"; };
-		A9F472871976B7F30009EC65 /* HBSubtitlesDefaultsController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBSubtitlesDefaultsController.m; sourceTree = "<group>"; };
 		A9F4728B1976BAA70009EC65 /* HBSubtitlesDefaults.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBSubtitlesDefaults.h; sourceTree = "<group>"; };
 		A9F4728C1976BAA70009EC65 /* HBSubtitlesDefaults.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBSubtitlesDefaults.m; sourceTree = "<group>"; };
 		A9F5E3302215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A9F5E3342215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A9F5E3352215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/HBEncodingProgressHUDController.strings; sourceTree = "<group>"; };
 		A9F5E3362215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/HBTitleSelection.strings; sourceTree = "<group>"; };
-		A9F5E3372215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Presets.strings; sourceTree = "<group>"; };
-		A9F5E3382215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/AddPreset.strings; sourceTree = "<group>"; };
 		A9F5E3392215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/HBPreviewViewController.strings; sourceTree = "<group>"; };
 		A9F5E33A2215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/ExceptionAlert.strings; sourceTree = "<group>"; };
 		A9F5E33B2215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/MainMenu.strings; sourceTree = "<group>"; };
@@ -898,12 +819,8 @@
 		A9F5E3402215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Preferences.strings; sourceTree = "<group>"; };
 		A9F5E3412215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/MainWindow.strings; sourceTree = "<group>"; };
 		A9F5E3422215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/HBPictureHUDController.strings; sourceTree = "<group>"; };
-		A9F5E3442215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/HBRenamePresetController.strings; sourceTree = "<group>"; };
 		A9F5E3452215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/OutputPanel.strings; sourceTree = "<group>"; };
-		A9F5E3462215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/HBAddCategoryController.strings; sourceTree = "<group>"; };
 		A9F5E3482215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/PicturePreview.strings; sourceTree = "<group>"; };
-		A9F5E3492215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/SubtitlesDefaults.strings; sourceTree = "<group>"; };
-		A9F5E34A2215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/AudioDefaults.strings; sourceTree = "<group>"; };
 		A9F5E34B2215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Queue.strings; sourceTree = "<group>"; };
 		A9F5E34D2215D85A0046FA4B /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/HBPlayerHUDController.strings; sourceTree = "<group>"; };
 		A9F7102419A475EC00F61301 /* HBDockTile.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBDockTile.h; sourceTree = "<group>"; };
@@ -912,10 +829,7 @@
 		D00FFC882CF1D5B2005D06C5 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/HBTitleSelectionRange.strings; sourceTree = "<group>"; };
 		D011F3E02CE104B200B934D3 /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/Localizable.strings; sourceTree = "<group>"; };
 		D011F3E12CE104D600B934D3 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/Localizable.strings; sourceTree = "<group>"; };
-		D012B4832CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/AddPreset.strings; sourceTree = "<group>"; };
-		D012B4852CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/AudioDefaults.strings; sourceTree = "<group>"; };
 		D012B4872CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/ExceptionAlert.strings; sourceTree = "<group>"; };
-		D012B4882CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/HBAddCategoryController.strings; sourceTree = "<group>"; };
 		D012B4892CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/HBCroppingView.strings; sourceTree = "<group>"; };
 		D012B48A2CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/HBEncodingProgressHUDController.strings; sourceTree = "<group>"; };
 		D012B48C2CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/HBPictureHUDController.strings; sourceTree = "<group>"; };
@@ -923,16 +837,13 @@
 		D012B48F2CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/HBPreviewViewController.strings; sourceTree = "<group>"; };
 		D012B4902CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/HBQueueInfoViewController.strings; sourceTree = "<group>"; };
 		D012B4912CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/HBQueueTableViewController.strings; sourceTree = "<group>"; };
-		D012B4922CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/HBRenamePresetController.strings; sourceTree = "<group>"; };
 		D012B4942CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/HBTitleSelection.strings; sourceTree = "<group>"; };
 		D012B4972CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/MainMenu.strings; sourceTree = "<group>"; };
 		D012B4982CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/MainWindow.strings; sourceTree = "<group>"; };
 		D012B4992CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/OutputPanel.strings; sourceTree = "<group>"; };
 		D012B49A2CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/PicturePreview.strings; sourceTree = "<group>"; };
 		D012B49B2CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/Preferences.strings; sourceTree = "<group>"; };
-		D012B49C2CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/Presets.strings; sourceTree = "<group>"; };
 		D012B49D2CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/Queue.strings; sourceTree = "<group>"; };
-		D012B49F2CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/SubtitlesDefaults.strings; sourceTree = "<group>"; };
 		D012B4A42CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		D012B4A52CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/Localizable.strings; sourceTree = "<group>"; };
 		D012B4A62CE100D000748C2F /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = "sv.lproj/HandBrakeXPCService1-InfoPlist.strings"; sourceTree = "<group>"; };
@@ -943,10 +854,7 @@
 		D021C3B32CF1D5C500F95D8F /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/HBTitleSelectionRange.strings; sourceTree = "<group>"; };
 		D027D05D2CF1D5760062C6CA /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/HBTitleSelectionRange.strings; sourceTree = "<group>"; };
 		D02A61F62CF1D5CD00A39FF9 /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/HBTitleSelectionRange.strings; sourceTree = "<group>"; };
-		D0530E9B2706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/AddPreset.strings; sourceTree = "<group>"; };
-		D0530E9D2706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/AudioDefaults.strings; sourceTree = "<group>"; };
 		D0530E9F2706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/ExceptionAlert.strings; sourceTree = "<group>"; };
-		D0530EA02706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/HBAddCategoryController.strings; sourceTree = "<group>"; };
 		D0530EA12706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/HBCroppingView.strings; sourceTree = "<group>"; };
 		D0530EA22706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/HBEncodingProgressHUDController.strings; sourceTree = "<group>"; };
 		D0530EA42706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/HBPictureHUDController.strings; sourceTree = "<group>"; };
@@ -954,16 +862,13 @@
 		D0530EA72706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/HBPreviewViewController.strings; sourceTree = "<group>"; };
 		D0530EA82706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/HBQueueInfoViewController.strings; sourceTree = "<group>"; };
 		D0530EA92706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/HBQueueTableViewController.strings; sourceTree = "<group>"; };
-		D0530EAA2706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/HBRenamePresetController.strings; sourceTree = "<group>"; };
 		D0530EAC2706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/HBTitleSelection.strings; sourceTree = "<group>"; };
 		D0530EAE2706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/MainMenu.strings; sourceTree = "<group>"; };
 		D0530EAF2706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/MainWindow.strings; sourceTree = "<group>"; };
 		D0530EB02706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/OutputPanel.strings; sourceTree = "<group>"; };
 		D0530EB12706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/PicturePreview.strings; sourceTree = "<group>"; };
 		D0530EB22706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/Preferences.strings; sourceTree = "<group>"; };
-		D0530EB32706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/Presets.strings; sourceTree = "<group>"; };
 		D0530EB42706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/Queue.strings; sourceTree = "<group>"; };
-		D0530EB62706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/SubtitlesDefaults.strings; sourceTree = "<group>"; };
 		D0530EBB2706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		D0530EBC2706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/Localizable.strings; sourceTree = "<group>"; };
 		D0530EBD2706DF6A00CB946A /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = "zh.lproj/HandBrakeXPCService1-InfoPlist.strings"; sourceTree = "<group>"; };
@@ -977,10 +882,7 @@
 		D05B496B2CE2A3D300928D0A /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/Localizable.strings; sourceTree = "<group>"; };
 		D062DF6422FAE05700A65A9E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/HBQueueTableViewController.strings; sourceTree = "<group>"; };
 		D062DF6522FAE06000A65A9E /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/HBQueueInfoViewController.strings; sourceTree = "<group>"; };
-		D0924607280B72B900B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/AddPreset.strings; sourceTree = "<group>"; };
-		D0924609280B72B900B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/AudioDefaults.strings; sourceTree = "<group>"; };
 		D092460B280B72B900B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/ExceptionAlert.strings; sourceTree = "<group>"; };
-		D092460C280B72B900B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/HBAddCategoryController.strings; sourceTree = "<group>"; };
 		D092460D280B72B900B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/HBCroppingView.strings; sourceTree = "<group>"; };
 		D092460E280B72B900B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/HBEncodingProgressHUDController.strings; sourceTree = "<group>"; };
 		D0924610280B72B900B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/HBPictureHUDController.strings; sourceTree = "<group>"; };
@@ -988,26 +890,20 @@
 		D0924613280B72B900B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/HBPreviewViewController.strings; sourceTree = "<group>"; };
 		D0924614280B72B900B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/HBQueueInfoViewController.strings; sourceTree = "<group>"; };
 		D0924615280B72B900B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/HBQueueTableViewController.strings; sourceTree = "<group>"; };
-		D0924616280B72B900B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/HBRenamePresetController.strings; sourceTree = "<group>"; };
 		D0924618280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/HBTitleSelection.strings; sourceTree = "<group>"; };
 		D092461A280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/MainMenu.strings; sourceTree = "<group>"; };
 		D092461B280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/MainWindow.strings; sourceTree = "<group>"; };
 		D092461C280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/OutputPanel.strings; sourceTree = "<group>"; };
 		D092461D280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/PicturePreview.strings; sourceTree = "<group>"; };
 		D092461E280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/Preferences.strings; sourceTree = "<group>"; };
-		D092461F280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/Presets.strings; sourceTree = "<group>"; };
 		D0924620280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/Queue.strings; sourceTree = "<group>"; };
-		D0924622280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/SubtitlesDefaults.strings; sourceTree = "<group>"; };
 		D0924627280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		D0924628280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/Localizable.strings; sourceTree = "<group>"; };
 		D0924629280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = "ja_JP.lproj/HandBrakeXPCService1-InfoPlist.strings"; sourceTree = "<group>"; };
 		D092462A280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = "ja_JP.lproj/HandBrakeXPCService2-InfoPlist.strings"; sourceTree = "<group>"; };
 		D092462B280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = "ja_JP.lproj/HandBrakeXPCService3-InfoPlist.strings"; sourceTree = "<group>"; };
 		D092462C280B72BA00B79A40 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = "ja_JP.lproj/HandBrakeXPCService4-InfoPlist.strings"; sourceTree = "<group>"; };
-		D0A185E22AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/AddPreset.strings; sourceTree = "<group>"; };
-		D0A185E42AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/AudioDefaults.strings; sourceTree = "<group>"; };
 		D0A185E62AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/ExceptionAlert.strings; sourceTree = "<group>"; };
-		D0A185E72AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/HBAddCategoryController.strings; sourceTree = "<group>"; };
 		D0A185E82AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/HBCroppingView.strings; sourceTree = "<group>"; };
 		D0A185E92AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/HBEncodingProgressHUDController.strings; sourceTree = "<group>"; };
 		D0A185EB2AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/HBPictureHUDController.strings; sourceTree = "<group>"; };
@@ -1015,16 +911,13 @@
 		D0A185EE2AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/HBPreviewViewController.strings; sourceTree = "<group>"; };
 		D0A185EF2AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/HBQueueInfoViewController.strings; sourceTree = "<group>"; };
 		D0A185F02AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/HBQueueTableViewController.strings; sourceTree = "<group>"; };
-		D0A185F12AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/HBRenamePresetController.strings; sourceTree = "<group>"; };
 		D0A185F32AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/HBTitleSelection.strings; sourceTree = "<group>"; };
 		D0A185F52AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/MainMenu.strings; sourceTree = "<group>"; };
 		D0A185F62AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/MainWindow.strings; sourceTree = "<group>"; };
 		D0A185F72AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/OutputPanel.strings; sourceTree = "<group>"; };
 		D0A185F82AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/PicturePreview.strings; sourceTree = "<group>"; };
 		D0A185F92AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Preferences.strings; sourceTree = "<group>"; };
-		D0A185FA2AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Presets.strings; sourceTree = "<group>"; };
 		D0A185FB2AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Queue.strings; sourceTree = "<group>"; };
-		D0A185FD2AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/SubtitlesDefaults.strings; sourceTree = "<group>"; };
 		D0A185FF2AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Localizable.strings; sourceTree = "<group>"; };
 		D0A186002AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		D0A186012AD5BDE60056C7BD /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -1038,10 +931,7 @@
 		D0A8A0352706E3710008018A /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = "ru.lproj/HandBrakeXPCService3-InfoPlist.strings"; sourceTree = "<group>"; };
 		D0A8A0362706E3710008018A /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = "ru.lproj/HandBrakeXPCService4-InfoPlist.strings"; sourceTree = "<group>"; };
 		D0B087ED2CF1D9B700479663 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/HBTitleSelectionRange.strings; sourceTree = "<group>"; };
-		D0B6CB8C2BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/AddPreset.strings; sourceTree = "<group>"; };
-		D0B6CB8E2BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/AudioDefaults.strings; sourceTree = "<group>"; };
 		D0B6CB902BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/ExceptionAlert.strings; sourceTree = "<group>"; };
-		D0B6CB912BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/HBAddCategoryController.strings; sourceTree = "<group>"; };
 		D0B6CB922BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/HBCroppingView.strings; sourceTree = "<group>"; };
 		D0B6CB932BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/HBEncodingProgressHUDController.strings; sourceTree = "<group>"; };
 		D0B6CB952BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/HBPictureHUDController.strings; sourceTree = "<group>"; };
@@ -1049,26 +939,20 @@
 		D0B6CB982BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/HBPreviewViewController.strings; sourceTree = "<group>"; };
 		D0B6CB992BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/HBQueueInfoViewController.strings; sourceTree = "<group>"; };
 		D0B6CB9A2BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/HBQueueTableViewController.strings; sourceTree = "<group>"; };
-		D0B6CB9B2BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/HBRenamePresetController.strings; sourceTree = "<group>"; };
 		D0B6CB9D2BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/HBTitleSelection.strings; sourceTree = "<group>"; };
 		D0B6CB9F2BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/MainMenu.strings; sourceTree = "<group>"; };
 		D0B6CBA02BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/MainWindow.strings; sourceTree = "<group>"; };
 		D0B6CBA12BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/OutputPanel.strings; sourceTree = "<group>"; };
 		D0B6CBA22BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/PicturePreview.strings; sourceTree = "<group>"; };
 		D0B6CBA32BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/Preferences.strings; sourceTree = "<group>"; };
-		D0B6CBA42BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/Presets.strings; sourceTree = "<group>"; };
 		D0B6CBA52BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/Queue.strings; sourceTree = "<group>"; };
-		D0B6CBA72BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/SubtitlesDefaults.strings; sourceTree = "<group>"; };
 		D0B6CBAA2BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		D0B6CBAB2BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = uk_UA.lproj/Localizable.strings; sourceTree = "<group>"; };
 		D0B6CBAC2BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = "uk_UA.lproj/HandBrakeXPCService1-InfoPlist.strings"; sourceTree = "<group>"; };
 		D0B6CBAD2BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = "uk_UA.lproj/HandBrakeXPCService2-InfoPlist.strings"; sourceTree = "<group>"; };
 		D0B6CBAE2BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = "uk_UA.lproj/HandBrakeXPCService3-InfoPlist.strings"; sourceTree = "<group>"; };
 		D0B6CBAF2BA7775B0015F453 /* uk_UA */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk_UA; path = "uk_UA.lproj/HandBrakeXPCService4-InfoPlist.strings"; sourceTree = "<group>"; };
-		D0B806A426E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/AddPreset.strings; sourceTree = "<group>"; };
-		D0B806A626E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/AudioDefaults.strings; sourceTree = "<group>"; };
 		D0B806A826E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/ExceptionAlert.strings; sourceTree = "<group>"; };
-		D0B806A926E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/HBAddCategoryController.strings; sourceTree = "<group>"; };
 		D0B806AA26E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/HBCroppingView.strings; sourceTree = "<group>"; };
 		D0B806AB26E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/HBEncodingProgressHUDController.strings; sourceTree = "<group>"; };
 		D0B806AD26E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/HBPictureHUDController.strings; sourceTree = "<group>"; };
@@ -1076,16 +960,13 @@
 		D0B806B026E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/HBPreviewViewController.strings; sourceTree = "<group>"; };
 		D0B806B126E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/HBQueueInfoViewController.strings; sourceTree = "<group>"; };
 		D0B806B226E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/HBQueueTableViewController.strings; sourceTree = "<group>"; };
-		D0B806B326E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/HBRenamePresetController.strings; sourceTree = "<group>"; };
 		D0B806B526E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/HBTitleSelection.strings; sourceTree = "<group>"; };
 		D0B806B726E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/MainMenu.strings; sourceTree = "<group>"; };
 		D0B806B826E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/MainWindow.strings; sourceTree = "<group>"; };
 		D0B806B926E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/OutputPanel.strings; sourceTree = "<group>"; };
 		D0B806BA26E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/PicturePreview.strings; sourceTree = "<group>"; };
 		D0B806BB26E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/Preferences.strings; sourceTree = "<group>"; };
-		D0B806BC26E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/Presets.strings; sourceTree = "<group>"; };
 		D0B806BD26E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/Queue.strings; sourceTree = "<group>"; };
-		D0B806BF26E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/SubtitlesDefaults.strings; sourceTree = "<group>"; };
 		D0B806C426E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		D0B806C526E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/Localizable.strings; sourceTree = "<group>"; };
 		D0B806C626E7F2760013D332 /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = "co.lproj/HandBrakeXPCService1-InfoPlist.strings"; sourceTree = "<group>"; };
@@ -1096,21 +977,15 @@
 		D0DA2AAD24B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		D0DA2AB124B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/HBPictureHUDController.strings; sourceTree = "<group>"; };
 		D0DA2AB224B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/Localizable.strings; sourceTree = "<group>"; };
-		D0DA2AB624B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/Presets.strings; sourceTree = "<group>"; };
 		D0DA2AB724B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/MainMenu.strings; sourceTree = "<group>"; };
 		D0DA2AB824B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/HBPlayerHUDController.strings; sourceTree = "<group>"; };
-		D0DA2AB924B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/HBAddCategoryController.strings; sourceTree = "<group>"; };
 		D0DA2ABB24B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/HBQueueTableViewController.strings; sourceTree = "<group>"; };
-		D0DA2ABC24B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/AddPreset.strings; sourceTree = "<group>"; };
 		D0DA2ABD24B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/PicturePreview.strings; sourceTree = "<group>"; };
-		D0DA2ABF24B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/AudioDefaults.strings; sourceTree = "<group>"; };
 		D0DA2AC024B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/MainWindow.strings; sourceTree = "<group>"; };
 		D0DA2AC124B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/HBCroppingView.strings; sourceTree = "<group>"; };
 		D0DA2AC424B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/Queue.strings; sourceTree = "<group>"; };
 		D0DA2AC524B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/HBTitleSelection.strings; sourceTree = "<group>"; };
-		D0DA2AC624B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/HBRenamePresetController.strings; sourceTree = "<group>"; };
 		D0DA2AC724B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/HBPreviewViewController.strings; sourceTree = "<group>"; };
-		D0DA2AC824B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/SubtitlesDefaults.strings; sourceTree = "<group>"; };
 		D0DA2ACB24B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/HBQueueInfoViewController.strings; sourceTree = "<group>"; };
 		D0DA2ACC24B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/Preferences.strings; sourceTree = "<group>"; };
 		D0DA2ACD24B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/OutputPanel.strings; sourceTree = "<group>"; };
@@ -1118,10 +993,7 @@
 		D0DA2ACF24B384AD003ACA30 /* pt_BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt_BR; path = pt_BR.lproj/HBEncodingProgressHUDController.strings; sourceTree = "<group>"; };
 		D0DC8F672331573500C12A24 /* libdav1d.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libdav1d.a; path = external/contrib/lib/libdav1d.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		D0E1143C2CF1D588009C81FD /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/HBTitleSelectionRange.strings; sourceTree = "<group>"; };
-		D0E25A562AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/AddPreset.strings; sourceTree = "<group>"; };
-		D0E25A582AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/AudioDefaults.strings; sourceTree = "<group>"; };
 		D0E25A5A2AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/ExceptionAlert.strings; sourceTree = "<group>"; };
-		D0E25A5B2AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/HBAddCategoryController.strings; sourceTree = "<group>"; };
 		D0E25A5C2AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/HBCroppingView.strings; sourceTree = "<group>"; };
 		D0E25A5D2AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/HBEncodingProgressHUDController.strings; sourceTree = "<group>"; };
 		D0E25A5F2AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/HBPictureHUDController.strings; sourceTree = "<group>"; };
@@ -1129,16 +1001,13 @@
 		D0E25A622AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/HBPreviewViewController.strings; sourceTree = "<group>"; };
 		D0E25A632AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/HBQueueInfoViewController.strings; sourceTree = "<group>"; };
 		D0E25A642AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/HBQueueTableViewController.strings; sourceTree = "<group>"; };
-		D0E25A652AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/HBRenamePresetController.strings; sourceTree = "<group>"; };
 		D0E25A672AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/HBTitleSelection.strings; sourceTree = "<group>"; };
 		D0E25A692AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/MainMenu.strings; sourceTree = "<group>"; };
 		D0E25A6A2AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/MainWindow.strings; sourceTree = "<group>"; };
 		D0E25A6B2AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/OutputPanel.strings; sourceTree = "<group>"; };
 		D0E25A6C2AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/PicturePreview.strings; sourceTree = "<group>"; };
 		D0E25A6D2AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/Preferences.strings; sourceTree = "<group>"; };
-		D0E25A6E2AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/Presets.strings; sourceTree = "<group>"; };
 		D0E25A6F2AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/Queue.strings; sourceTree = "<group>"; };
-		D0E25A712AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/SubtitlesDefaults.strings; sourceTree = "<group>"; };
 		D0E25A732AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/Localizable.strings; sourceTree = "<group>"; };
 		D0E25A742AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		D0E25A752AD5BE3600D1B3F5 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -1595,9 +1464,6 @@
 		A932E270198833960047D13E /* Audio Defaults */ = {
 			isa = PBXGroup;
 			children = (
-				A932E26D198833920047D13E /* HBAudioDefaultsController.h */,
-				A932E26E198833920047D13E /* HBAudioDefaultsController.m */,
-				A9A96BC620CAD61000A39AFB /* AudioDefaults.xib */,
 			);
 			name = "Audio Defaults";
 			sourceTree = "<group>";
@@ -1617,17 +1483,6 @@
 		A941390123473BE5003B647F /* Presets */ = {
 			isa = PBXGroup;
 			children = (
-				A9E2FD241A21BC4A000E8D3F /* HBAddPresetController.h */,
-				A9E2FD251A21BC4A000E8D3F /* HBAddPresetController.m */,
-				A91AD3451FB5D9AA00AEA822 /* AddPreset.xib */,
-				A91AD33D1FB5D2FC00AEA822 /* HBAddCategoryController.h */,
-				A91AD33E1FB5D2FC00AEA822 /* HBAddCategoryController.m */,
-				A91AD3421FB5D9A500AEA822 /* HBAddCategoryController.xib */,
-				A939DD891FC8826A00135F2A /* HBPresetsMenuBuilder.h */,
-				A939DD8A1FC8826A00135F2A /* HBPresetsMenuBuilder.m */,
-				1C7776A1202300DC001C31EB /* HBRenamePresetController.h */,
-				1C7776A0202300DC001C31EB /* HBRenamePresetController.m */,
-				1C7776A3202301D5001C31EB /* HBRenamePresetController.xib */,
 			);
 			name = Presets;
 			sourceTree = "<group>";
@@ -1802,9 +1657,6 @@
 		A9B34D701976841800871B7D /* View Controllers */ = {
 			isa = PBXGroup;
 			children = (
-				A9CF25F51990D6820023F727 /* HBPresetsViewController.h */,
-				A9CF25F61990D6820023F727 /* HBPresetsViewController.m */,
-				A9A96BAE20CAD5BD00A39AFB /* Presets.xib */,
 				A9A7E2791FE2A0B5006BE79F /* HBPreviewViewController.h */,
 				A9A7E27A1FE2A0B5006BE79F /* HBPreviewViewController.m */,
 				A9A96BE120CAD6CD00A39AFB /* HBPreviewViewController.xib */,
@@ -1812,11 +1664,6 @@
 				A93E0ED11972957000FD67FB /* HBVideoController.m */,
 				A932E270198833960047D13E /* Audio Defaults */,
 				A9F472851976B7AA0009EC65 /* Subtitles Defaults */,
-				A98AA1BC301E5D1A004A898F /* HBAudioFiltersViewController.h */,
-				A98AA1BD301E5D1A004A898F /* HBAudioFiltersViewController.m */,
-				A98AA1CB301E5D1A004A898F /* HBAudioFiltersViewController.xib */,
-				A98C29C21977B10600AF5DED /* HBLanguagesSelection.h */,
-				A98C29C31977B10600AF5DED /* HBLanguagesSelection.m */,
 				0772895FEF102C0AC02CA186 /* HBEncodeSizeEstimator.h */,
 				413E765F613509F0073A8400 /* HBEncodeSizeEstimator.m */,
 				663D6F02C914997BEFEF8A4F /* HBCardView.h */,
@@ -1856,12 +1703,8 @@
 				A95140922B8F6B1600B446C1 /* HBToolbarItem.m */,
 				A94339242BA49E3600C4493F /* HBComboView.h */,
 				A94339252BA49E3600C4493F /* HBComboView.m */,
-				A9B06AB13013B79700DD5627 /* HBFiltersCellView.h */,
-				A9B06AB23013B79700DD5627 /* HBFiltersCellView.m */,
 				A9DCE81D306FAC3C008AD20D /* HBActionCellView.h */,
 				A9DCE81E306FAC45008AD20D /* HBActionCellView.m */,
-				A94006B83073FE7900A6E0C3 /* HBAudioQualityCell.h */,
-				A94006B93073FE7900A6E0C3 /* HBAudioQualityCell.m */,
 			);
 			name = "UI Views";
 			sourceTree = "<group>";
@@ -1888,9 +1731,6 @@
 		A9F472851976B7AA0009EC65 /* Subtitles Defaults */ = {
 			isa = PBXGroup;
 			children = (
-				A9F472861976B7F30009EC65 /* HBSubtitlesDefaultsController.h */,
-				A9F472871976B7F30009EC65 /* HBSubtitlesDefaultsController.m */,
-				A9A96BCC20CAD61F00A39AFB /* SubtitlesDefaults.xib */,
 			);
 			name = "Subtitles Defaults";
 			sourceTree = "<group>";
@@ -2192,33 +2032,26 @@
 				A9F5AD6A30BD9C8500C6DD4B /* BuildFile in Resources */,
 				A97ED7FC22EC5E9300AEF29B /* HBQueueDetailsViewController.xib in Resources */,
 				A9A96B8220CAD2C200A39AFB /* HBPictureHUDController.xib in Resources */,
-				1C7776A5202301D5001C31EB /* HBRenamePresetController.xib in Resources */,
 				273F218B14ADDDA10021BE6D /* InfoPlist.strings in Resources */,
 				A94DC2DE20CADA2C00EAC8FD /* MainWindow.xib in Resources */,
 				D86C9DD51C6D372500F06F1B /* Assets.xcassets in Resources */,
-				A9A96BCE20CAD61F00A39AFB /* SubtitlesDefaults.xib in Resources */,
 				A9A96BDA20CAD64B00A39AFB /* PicturePreview.xib in Resources */,
 				A958EAC222E24D6400D83AF4 /* HBQueueTableViewController.xib in Resources */,
 				A95BC1E71CD2548A008D6A33 /* volHighTemplate.pdf in Resources */,
-				A98AA1CD301E5D1A004A898F /* HBAudioFiltersViewController.xib in Resources */,
 				A9A96BB620CAD5D600A39AFB /* HBTitleSelection.xib in Resources */,
 				A9E52CD8218DD52B00E17B86 /* ExceptionAlert.xib in Resources */,
 				A9A96B8820CAD2D100A39AFB /* HBPlayerHUDController.xib in Resources */,
 				3490BCB41614CF8D002A5AD7 /* HandBrake.icns in Resources */,
 				A9E1468016BC2AD800C307BC /* NextTemplate.pdf in Resources */,
-				A9A96BB020CAD5BD00A39AFB /* Presets.xib in Resources */,
 				A9E1468116BC2AD800C307BC /* PauseTemplate.pdf in Resources */,
 				A9A96BD420CAD63000A39AFB /* Queue.xib in Resources */,
 				A9A96BE020CAD66500A39AFB /* Preferences.xib in Resources */,
-				A91AD3471FB5D9AA00AEA822 /* AddPreset.xib in Resources */,
 				A910FA612E92A77200F5740A /* HandBrake.icon in Resources */,
 				A9E1468216BC2AD800C307BC /* PlayTemplate.pdf in Resources */,
 				A9A96BAD20CAD5A200A39AFB /* MainMenu.xib in Resources */,
 				A992CA7F2C47B35C0087BF70 /* HBTitleSelectionRange.xib in Resources */,
 				A9A96BD720CAD64300A39AFB /* HBCroppingView.xib in Resources */,
-				A91AD3441FB5D9A500AEA822 /* HBAddCategoryController.xib in Resources */,
 				A9A96B8520CAD2CC00A39AFB /* HBEncodingProgressHUDController.xib in Resources */,
-				A9A96BC820CAD61000A39AFB /* AudioDefaults.xib in Resources */,
 				A958EAC522E24D6800D83AF4 /* HBQueueInfoViewController.xib in Resources */,
 				A9E1468316BC2AD800C307BC /* PrevTemplate.pdf in Resources */,
 				A9A96BE320CAD6CD00A39AFB /* HBPreviewViewController.xib in Resources */,
@@ -2317,41 +2150,32 @@
 				A954010322FF397000F83A5F /* HBRedirect.m in Sources */,
 				A916C99B1C844A0800C7B560 /* HBTableView.m in Sources */,
 				A916C9991C8449E200C7B560 /* main.m in Sources */,
-				A94006BA3073FE7900A6E0C3 /* HBAudioQualityCell.m in Sources */,
 				A95140932B8F6B1600B446C1 /* HBToolbarItem.m in Sources */,
 				A9C1722B2B8F4E890047C49D /* HBControllerToolbarDelegate.m in Sources */,
 				A942B66D250BB1FE00049203 /* HBQueueActionItem.m in Sources */,
 				A916C9981C8449DB00C7B560 /* HBTitleSelectionController.m in Sources */,
 				A943874122ED911B005F701B /* HBJob+HBAdditions.m in Sources */,
-				A98AA1CC301E5D1A004A898F /* HBAudioFiltersViewController.m in Sources */,
 				A96127E422E09ADD0086E6DC /* HBQueueTableViewController.m in Sources */,
 				A903C5601CCE78060026B0ED /* NSWindow+HBAdditions.m in Sources */,
 				A9A0CBE81CCEA3670045B3DF /* HBPlayerTrack.m in Sources */,
-				A916C9971C8449CA00C7B560 /* HBAudioDefaultsController.m in Sources */,
 				A916C9961C8449BE00C7B560 /* HBJobOutputFileWriter.m in Sources */,
 				A97ED7FB22EC5E9300AEF29B /* HBQueueDetailsViewController.m in Sources */,
 				A9D2BA6C2B8DFAB400E0B2B9 /* HBPreferencesWindow.m in Sources */,
 				A95140962B8F71E800B446C1 /* HBSegmentedControl.m in Sources */,
 				A96E20642B90B0A20043CFCD /* HBBadgeView.m in Sources */,
-				A916C9931C8449A100C7B560 /* HBAddPresetController.m in Sources */,
 				A916C9921C84498F00C7B560 /* HBDockTextField.m in Sources */,
 				A9706CB41AC1436F00BAEAA8 /* HBApplication.m in Sources */,
 				273F20B514ADBE670021BE6D /* HBPreferencesController.m in Sources */,
 				273F20AC14ADBE670021BE6D /* HBController.m in Sources */,
 				A93E0ED31972957000FD67FB /* HBVideoController.m in Sources */,
 				A96664B01CCE45BF00DA4A57 /* HBPlayerHUDController.m in Sources */,
-				1C7776A2202300DD001C31EB /* HBRenamePresetController.m in Sources */,
-				A9F472891976B7F30009EC65 /* HBSubtitlesDefaultsController.m in Sources */,
 				A9906B2C1A710920001D82D5 /* HBQueueController.m in Sources */,
 				A9F7102619A475EC00F61301 /* HBDockTile.m in Sources */,
-				A98C29C41977B10600AF5DED /* HBLanguagesSelection.m in Sources */,
 				A96664BA1CCE493D00DA4A57 /* HBEncodingProgressHUDController.m in Sources */,
 				A97ED7F522EC5BE900AEF29B /* HBQueueMultiSelectionViewController.m in Sources */,
 				A9A7E27C1FE2A0B5006BE79F /* HBPreviewViewController.m in Sources */,
 				A964C42F2C47AFFD00C80B31 /* HBTitleSelectionRangeController.m in Sources */,
 				A9706CB71AC1437800BAEAA8 /* HBExceptionAlertController.m in Sources */,
-				A91AD3401FB5D2FC00AEA822 /* HBAddCategoryController.m in Sources */,
-				A939DD8B1FC8826A00135F2A /* HBPresetsMenuBuilder.m in Sources */,
 				A92268781A6E555500A8D5C5 /* HBAppDelegate.m in Sources */,
 				A98036CD1CCA91DD007661AA /* HBAVPlayer.m in Sources */,
 				A9BC24C91A69293E007DC41A /* HBAttributedStringAdditions.m in Sources */,
@@ -2368,7 +2192,6 @@
 				A9E05A082529E77F000E0E9A /* HBPasteboardItem.m in Sources */,
 				A95121E61B5F7BE700FD773D /* NSArray+HBAdditions.m in Sources */,
 				A96664B51CCE48F700DA4A57 /* HBPictureHUDController.m in Sources */,
-				A9B06AB33013B79700DD5627 /* HBFiltersCellView.m in Sources */,
 				A957EBCD218DBE5900007988 /* HBAutoNamer.m in Sources */,
 				A96127DF22E0994E0086E6DC /* HBQueueInfoViewController.m in Sources */,
 				A97ECB8222E1D85500570935 /* HBQueue.m in Sources */,
@@ -2383,7 +2206,6 @@
 				A9D1E41718262364002F6424 /* HBPreviewGenerator.m in Sources */,
 				A95140992B8F7BD100B446C1 /* HBQueueToolbarDelegate.m in Sources */,
 				273F20BA14ADBE670021BE6D /* HBCroppingController.m in Sources */,
-				A9CF25F71990D6820023F727 /* HBPresetsViewController.m in Sources */,
 				A9A5F7D5243DD90100C82EC8 /* HBQueueWorker.m in Sources */,
 				7E1D052DEAFCDC954A37D964 /* HBEncodeSizeEstimator.m in Sources */,
 				466840B6F3FF50865F55F596 /* HBCardView.m in Sources */,
@@ -2562,26 +2384,6 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
-		1C7776A3202301D5001C31EB /* HBRenamePresetController.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				A9A96B8D20CAD2EE00A39AFB /* Base */,
-				A9637D9F20F7A252001EAE7C /* de */,
-				A9F5E3442215D85A0046FA4B /* it */,
-				A90713D02242693B00372AA0 /* fr */,
-				A9D3E308234A119400F39385 /* ru */,
-				D0DA2AC624B384AD003ACA30 /* pt_BR */,
-				D0B806B326E7F2760013D332 /* co */,
-				D0530EAA2706DF6A00CB946A /* zh */,
-				D0924616280B72B900B79A40 /* ja_JP */,
-				D0A185F12AD5BDE60056C7BD /* ko */,
-				D0E25A652AD5BE3600D1B3F5 /* bg */,
-				D0B6CB9B2BA7775B0015F453 /* uk_UA */,
-				D012B4922CE100D000748C2F /* sv */,
-			);
-			name = HBRenamePresetController.xib;
-			sourceTree = "<group>";
-		};
 		273F217C14ADDDA10021BE6D /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -2608,46 +2410,6 @@
 				D05B496A2CE2A3C700928D0A /* sv */,
 			);
 			name = Localizable.strings;
-			sourceTree = "<group>";
-		};
-		A91AD3421FB5D9A500AEA822 /* HBAddCategoryController.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				A9A96B8C20CAD2E700A39AFB /* Base */,
-				A9637DA120F7A252001EAE7C /* de */,
-				A9F5E3462215D85A0046FA4B /* it */,
-				A90713D22242693B00372AA0 /* fr */,
-				A9D3E2FB234A119400F39385 /* ru */,
-				D0DA2AB924B384AD003ACA30 /* pt_BR */,
-				D0B806A926E7F2760013D332 /* co */,
-				D0530EA02706DF6A00CB946A /* zh */,
-				D092460C280B72B900B79A40 /* ja_JP */,
-				D0A185E72AD5BDE60056C7BD /* ko */,
-				D0E25A5B2AD5BE3600D1B3F5 /* bg */,
-				D0B6CB912BA7775B0015F453 /* uk_UA */,
-				D012B4882CE100D000748C2F /* sv */,
-			);
-			name = HBAddCategoryController.xib;
-			sourceTree = "<group>";
-		};
-		A91AD3451FB5D9AA00AEA822 /* AddPreset.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				A9A96B8B20CAD2DB00A39AFB /* Base */,
-				A9637D9420F7A252001EAE7C /* de */,
-				A9F5E3382215D85A0046FA4B /* it */,
-				A90713C42242693B00372AA0 /* fr */,
-				A9D3E2FE234A119400F39385 /* ru */,
-				D0DA2ABC24B384AD003ACA30 /* pt_BR */,
-				D0B806A426E7F2760013D332 /* co */,
-				D0530E9B2706DF6A00CB946A /* zh */,
-				D0924607280B72B900B79A40 /* ja_JP */,
-				D0A185E22AD5BDE60056C7BD /* ko */,
-				D0E25A562AD5BE3600D1B3F5 /* bg */,
-				D0B6CB8C2BA7775B0015F453 /* uk_UA */,
-				D012B4832CE100D000748C2F /* sv */,
-			);
-			name = AddPreset.xib;
 			sourceTree = "<group>";
 		};
 		A91D84E226676647008987A0 /* HandBrakeXPCService1-InfoPlist.strings */ = {
@@ -2805,26 +2567,6 @@
 			name = Localizable.strings;
 			sourceTree = "<group>";
 		};
-		A98AA1CB301E5D1A004A898F /* HBAudioFiltersViewController.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				A98AA1BE301E5D1A004A898F /* HBTrackTitleViewController.xib */,
-				A907ED5330BD96BD0007496D /* it */,
-				A907ED5430BD96C00007496D /* de */,
-				A907ED5530BD96C10007496D /* fr */,
-				A907ED5630BD96C40007496D /* co */,
-				A907ED5730BD96C70007496D /* ko */,
-				A907ED5A30BD97090007496D /* pt_BR */,
-				A907ED5B30BD970B0007496D /* ru */,
-				A907ED5C30BD970D0007496D /* sv */,
-				A907ED5D30BD97100007496D /* uk_UA */,
-				A907ED5E30BD97120007496D /* zh */,
-				A907ED5F30BD97140007496D /* bg */,
-				A907ED6130BD97430007496D /* ja_JP */,
-			);
-			name = HBAudioFiltersViewController.xib;
-			sourceTree = "<group>";
-		};
 		A992CA7D2C47B35C0087BF70 /* HBTitleSelectionRange.xib */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -2925,26 +2667,6 @@
 			name = MainMenu.xib;
 			sourceTree = "<group>";
 		};
-		A9A96BAE20CAD5BD00A39AFB /* Presets.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				A9A96BAF20CAD5BD00A39AFB /* Base */,
-				A9637D9320F7A252001EAE7C /* de */,
-				A9F5E3372215D85A0046FA4B /* it */,
-				A90713C32242693B00372AA0 /* fr */,
-				A9D3E2F8234A119400F39385 /* ru */,
-				D0DA2AB624B384AD003ACA30 /* pt_BR */,
-				D0B806BC26E7F2760013D332 /* co */,
-				D0530EB32706DF6A00CB946A /* zh */,
-				D092461F280B72BA00B79A40 /* ja_JP */,
-				D0A185FA2AD5BDE60056C7BD /* ko */,
-				D0E25A6E2AD5BE3600D1B3F5 /* bg */,
-				D0B6CBA42BA7775B0015F453 /* uk_UA */,
-				D012B49C2CE100D000748C2F /* sv */,
-			);
-			name = Presets.xib;
-			sourceTree = "<group>";
-		};
 		A9A96BB420CAD5D600A39AFB /* HBTitleSelection.xib */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -2963,46 +2685,6 @@
 				D012B4942CE100D000748C2F /* sv */,
 			);
 			name = HBTitleSelection.xib;
-			sourceTree = "<group>";
-		};
-		A9A96BC620CAD61000A39AFB /* AudioDefaults.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				A9A96BC720CAD61000A39AFB /* Base */,
-				A9637DA620F7A252001EAE7C /* de */,
-				A9F5E34A2215D85A0046FA4B /* it */,
-				A90713D72242693B00372AA0 /* fr */,
-				A9D3E301234A119400F39385 /* ru */,
-				D0DA2ABF24B384AD003ACA30 /* pt_BR */,
-				D0B806A626E7F2760013D332 /* co */,
-				D0530E9D2706DF6A00CB946A /* zh */,
-				D0924609280B72B900B79A40 /* ja_JP */,
-				D0A185E42AD5BDE60056C7BD /* ko */,
-				D0E25A582AD5BE3600D1B3F5 /* bg */,
-				D0B6CB8E2BA7775B0015F453 /* uk_UA */,
-				D012B4852CE100D000748C2F /* sv */,
-			);
-			name = AudioDefaults.xib;
-			sourceTree = "<group>";
-		};
-		A9A96BCC20CAD61F00A39AFB /* SubtitlesDefaults.xib */ = {
-			isa = PBXVariantGroup;
-			children = (
-				A9A96BCD20CAD61F00A39AFB /* Base */,
-				A9637DA420F7A252001EAE7C /* de */,
-				A9F5E3492215D85A0046FA4B /* it */,
-				A90713D52242693B00372AA0 /* fr */,
-				A9D3E30A234A119400F39385 /* ru */,
-				D0DA2AC824B384AD003ACA30 /* pt_BR */,
-				D0B806BF26E7F2760013D332 /* co */,
-				D0530EB62706DF6A00CB946A /* zh */,
-				D0924622280B72BA00B79A40 /* ja_JP */,
-				D0A185FD2AD5BDE60056C7BD /* ko */,
-				D0E25A712AD5BE3600D1B3F5 /* bg */,
-				D0B6CBA72BA7775B0015F453 /* uk_UA */,
-				D012B49F2CE100D000748C2F /* sv */,
-			);
-			name = SubtitlesDefaults.xib;
 			sourceTree = "<group>";
 		};
 		A9A96BD220CAD63000A39AFB /* Queue.xib */ = {

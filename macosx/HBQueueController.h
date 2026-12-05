@@ -20,6 +20,15 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic, weak, nullable) HBAppDelegate *delegate;
 
+/// Window to attach queue alerts to when the queue is embedded in the main window.
+@property (nonatomic, weak, nullable) NSWindow *presentationWindow;
+
+/// Returns the queue content controller after loading the queue window.
+- (NSViewController *)queueViewController;
+
+/// Prepares the queue content for embedding in the main window.
+- (void)prepareForEmbedding;
+
 - (IBAction)toggleStartCancel:(id)sender;
 - (IBAction)togglePauseResume:(id)sender;
 - (IBAction)toggleDetails:(id)sender;
