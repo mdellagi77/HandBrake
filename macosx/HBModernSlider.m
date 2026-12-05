@@ -70,7 +70,7 @@ NSColor *HBQualityColorForFraction(double fraction)
                                                           xRadius:trackHeight / 2
                                                           yRadius:trackHeight / 2];
 
-    [[NSColor colorWithWhite:0.5 alpha:0.18] setFill];
+    [[NSColor colorWithWhite:0.28 alpha:1.0] setFill];
     [track fill];
 
     double fraction = [self fraction];
@@ -115,25 +115,26 @@ NSColor *HBQualityColorForFraction(double fraction)
 
     NSBezierPath *knob = [NSBezierPath bezierPathWithOvalInRect:rect];
 
+    [HBQualityColorForFraction(fraction) setFill];
+    [knob fill];
+
+    NSColor *ringColor;
     if (self.isDragging)
     {
-        [HBQualityColorForFraction(fraction) setFill];
-        [knob fill];
-        [[NSColor colorWithWhite:0.0 alpha:0.55] setStroke];
-        [knob setLineWidth:2];
-        [knob stroke];
+        ringColor = [NSColor colorWithWhite:0.0 alpha:0.55];
+    }
+    else if (self.hovered)
+    {
+        ringColor = [NSColor colorWithWhite:1.0 alpha:0.65];
     }
     else
     {
-        [NSColor.whiteColor setFill];
-        [knob fill];
-
-        NSColor *ringColor = self.hovered ? [NSColor colorWithWhite:0.45 alpha:0.95]
-                                         : [NSColor colorWithWhite:0.58 alpha:0.75];
-        [ringColor setStroke];
-        [knob setLineWidth:2];
-        [knob stroke];
+        ringColor = [NSColor colorWithWhite:1.0 alpha:0.35];
     }
+
+    [ringColor setStroke];
+    [knob setLineWidth:2];
+    [knob stroke];
 }
 
 #pragma mark - Tracking

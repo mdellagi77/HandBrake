@@ -6,21 +6,19 @@
 
 #import <Cocoa/Cocoa.h>
 
-@class HBPicture;
-@class HBVideoFilters;
+@class HBJob;
 
 NS_ASSUME_NONNULL_BEGIN
 
 /**
- *  A compact editor for the less common picture and filter settings,
- *  used by the main window's More popover.
+ *  A compact editor for the less common container, picture and filter
+ *  settings, used by the main window's More popover.
  */
 @interface HBMorePopoverViewController : NSViewController
 
-@property (nonatomic, strong, nullable) HBPicture *picture;
-@property (nonatomic, strong, nullable) HBVideoFilters *filters;
+@property (nonatomic, strong, nullable) HBJob *job;
 
-/// Called after a change has been written to the picture or filters model.
+/// Called after a change has been written to the job.
 @property (nonatomic, copy, nullable) void (^onChange)(void);
 
 @end

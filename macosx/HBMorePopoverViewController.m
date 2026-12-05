@@ -5,6 +5,7 @@
  It may be used under the terms of the GNU General Public License. */
 
 #import "HBMorePopoverViewController.h"
+#import "HBJob.h"
 #import "HBPicture.h"
 #import "HBVideoFilters.h"
 
@@ -12,6 +13,7 @@
 
 @interface HBMorePopoverViewController ()
 
+@property (nonatomic, strong) NSButton *webOptimizedCheck;
 @property (nonatomic, strong) NSButton *autoCropCheck;
 @property (nonatomic, strong) NSPopUpButton *deinterlacePopUp;
 @property (nonatomic, strong) NSPopUpButton *rotationPopUp;
@@ -50,19 +52,9 @@ static NSButton *HBMoreCheckBox(NSString *title, id target, SEL action)
     return button;
 }
 
-- (void)setPicture:(HBPicture *)picture
+- (void)setJob:(HBJob *)job
 {
-    _picture = picture;
-
-    if (self.isViewLoaded)
-    {
-        [self reloadUI];
-    }
-}
-
-- (void)setFilters:(HBVideoFilters *)filters
-{
-    _filters = filters;
+    _job = job;
 
     if (self.isViewLoaded)
     {
@@ -72,7 +64,7 @@ static NSButton *HBMoreCheckBox(NSString *title, id target, SEL action)
 
 - (void)loadView
 {
-    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 420, 196)];
+    NSView *root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 420, 180)];
     root.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
 
     NSStackView *stack = [[NSStackView alloc] init];
@@ -84,17 +76,15 @@ static NSButton *HBMoreCheckBox(NSString *title, id target, SEL action)
 
     NSTextField *title = HBMoreLabel(NSLocalizedString(@"More", @"More popover title"), 13, NSFontWeightSemibold);
 
-    self.autoCropCheck = HBMoreCheckBox(NSLocalizedString(@"Automatic crop", @"More popover automatic crop checkbox"),
+    self.webOptimizedCheck = HBMoreCheckBox(NSLocalizedString(@"Web Optimized", @"More popover web optimized checkbox"),
+                                            self, @selector(webOptimizedChanged:));
+    self.webOptimizedCheck.toolTip = NSLocalizedString(@"Move the movie index to the start of the file so it can begin playing before it is fully downloaded.",
+                                                       @"More popover web optimized tooltip");
+
+    self.autoCropCheck = HBMoreCheckBox(NSLocalizedString(@"Auto crop black bars", @"More popover automatic crop checkbox"),
                                         self, @selector(autoCropChanged:));
     self.autoCropCheck.toolTip = NSLocalizedString(@"Crop the black bars detected in the source. This changes the output dimensions.",
                                                    @"More popover automatic crop tooltip");
-
-    NSTextField *cropNote = HBMoreLabel(NSLocalizedString(@"Removes black bars and changes the output dimensions.",
-                                                          @"More popover automatic crop note"),
-                                        NSFont.smallSystemFontSize, NSFontWeightRegular);
-    cropNote.textColor = NSColor.secondaryLabelColor;
-    cropNote.lineBreakMode = NSLineBreakByTruncatingTail;
-    [cropNote setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     self.deinterlacePopUp = HBMorePopUp();
     self.deinterlacePopUp.target = self;
@@ -110,7 +100,6 @@ static NSButton *HBMoreCheckBox(NSString *title, id target, SEL action)
 
     NSStackView *deinterlaceRow = [self rowWithTitle:NSLocalizedString(@"Deinterlace", @"More popover deinterlace label")
                                              control:self.deinterlacePopUp];
-    [stack addArrangedSubview:deinterlaceRow];
 
     self.rotationPopUp = HBMorePopUp();
     self.rotationPopUp.target = self;
@@ -126,15 +115,14 @@ static NSButton *HBMoreCheckBox(NSString *title, id target, SEL action)
 
     NSStackView *rotationRow = [self rowWithTitle:NSLocalizedString(@"Rotation", @"More popover rotation label")
                                           control:self.rotationPopUp];
-    [stack addArrangedSubview:rotationRow];
 
     self.flipCheck = HBMoreCheckBox(NSLocalizedString(@"Flip horizontally", @"More popover flip checkbox"),
                                     self, @selector(flipChanged:));
     self.flipCheck.toolTip = NSLocalizedString(@"Mirror the picture horizontally.", @"More popover flip tooltip");
 
     [stack addArrangedSubview:title];
+    [stack addArrangedSubview:self.webOptimizedCheck];
     [stack addArrangedSubview:self.autoCropCheck];
-    [stack addArrangedSubview:cropNote];
     [stack addArrangedSubview:deinterlaceRow];
     [stack addArrangedSubview:rotationRow];
     [stack addArrangedSubview:self.flipCheck];
@@ -144,13 +132,12 @@ static NSButton *HBMoreCheckBox(NSString *title, id target, SEL action)
         [stack.trailingAnchor constraintEqualToAnchor:root.trailingAnchor constant:-14],
         [stack.topAnchor constraintEqualToAnchor:root.topAnchor constant:14],
         [stack.bottomAnchor constraintLessThanOrEqualToAnchor:root.bottomAnchor constant:-14],
-        [cropNote.widthAnchor constraintEqualToAnchor:stack.widthAnchor],
         [deinterlaceRow.widthAnchor constraintEqualToAnchor:stack.widthAnchor],
         [rotationRow.widthAnchor constraintEqualToAnchor:stack.widthAnchor],
     ]];
 
     self.view = root;
-    self.preferredContentSize = NSMakeSize(420, 196);
+    self.preferredContentSize = NSMakeSize(420, 180);
 
     [self reloadUI];
 }
@@ -171,28 +158,32 @@ static NSButton *HBMoreCheckBox(NSString *title, id target, SEL action)
 
 - (void)reloadUI
 {
-    if (self.picture == nil || self.filters == nil)
+    if (self.job == nil)
     {
         return;
     }
 
     self.reloading = YES;
 
-    self.autoCropCheck.state = self.picture.cropMode == HBPictureCropModeAutomatic ? NSControlStateValueOn : NSControlStateValueOff;
-    self.flipCheck.state = self.picture.flip ? NSControlStateValueOn : NSControlStateValueOff;
+    BOOL mp4 = (self.job.container & HB_MUX_MASK_MP4) != 0;
+    self.webOptimizedCheck.enabled = mp4;
+    self.webOptimizedCheck.state = self.job.optimize ? NSControlStateValueOn : NSControlStateValueOff;
 
-    [self selectRepresentedObject:@(self.picture.angle) inPopUp:self.rotationPopUp];
+    self.autoCropCheck.state = self.job.picture.cropMode == HBPictureCropModeAutomatic ? NSControlStateValueOn : NSControlStateValueOff;
+    self.flipCheck.state = self.job.picture.flip ? NSControlStateValueOn : NSControlStateValueOff;
+
+    [self selectRepresentedObject:@(self.job.picture.angle) inPopUp:self.rotationPopUp];
 
     int deinterlace = 0;
-    if ([self.filters containsFilterWithID:HB_FILTER_DECOMB])
+    if ([self.job.filters containsFilterWithID:HB_FILTER_DECOMB])
     {
         deinterlace = HB_FILTER_DECOMB;
     }
-    else if ([self.filters containsFilterWithID:HB_FILTER_YADIF])
+    else if ([self.job.filters containsFilterWithID:HB_FILTER_YADIF])
     {
         deinterlace = HB_FILTER_YADIF;
     }
-    else if ([self.filters containsFilterWithID:HB_FILTER_BWDIF])
+    else if ([self.job.filters containsFilterWithID:HB_FILTER_BWDIF])
     {
         deinterlace = HB_FILTER_BWDIF;
     }
@@ -220,14 +211,29 @@ static NSButton *HBMoreCheckBox(NSString *title, id target, SEL action)
 
 #pragma mark - Actions
 
-- (IBAction)autoCropChanged:(id)sender
+- (IBAction)webOptimizedChanged:(id)sender
 {
-    if (self.picture == nil || self.reloading)
+    if (self.job == nil || self.reloading)
     {
         return;
     }
 
-    self.picture.cropMode = self.autoCropCheck.state == NSControlStateValueOn ? HBPictureCropModeAutomatic : HBPictureCropModeNone;
+    self.job.optimize = self.webOptimizedCheck.state == NSControlStateValueOn;
+
+    if (self.onChange)
+    {
+        self.onChange();
+    }
+}
+
+- (IBAction)autoCropChanged:(id)sender
+{
+    if (self.job == nil || self.reloading)
+    {
+        return;
+    }
+
+    self.job.picture.cropMode = self.autoCropCheck.state == NSControlStateValueOn ? HBPictureCropModeAutomatic : HBPictureCropModeNone;
 
     if (self.onChange)
     {
@@ -237,24 +243,24 @@ static NSButton *HBMoreCheckBox(NSString *title, id target, SEL action)
 
 - (IBAction)deinterlaceChanged:(id)sender
 {
-    if (self.filters == nil || self.reloading)
+    if (self.job == nil || self.reloading)
     {
         return;
     }
 
-    [self.filters removeFilterWithID:HB_FILTER_DECOMB];
-    [self.filters removeFilterWithID:HB_FILTER_YADIF];
-    [self.filters removeFilterWithID:HB_FILTER_BWDIF];
+    [self.job.filters removeFilterWithID:HB_FILTER_DECOMB];
+    [self.job.filters removeFilterWithID:HB_FILTER_YADIF];
+    [self.job.filters removeFilterWithID:HB_FILTER_BWDIF];
 
     int filterID = [self.deinterlacePopUp.selectedItem.representedObject intValue];
     if (filterID != 0)
     {
-        [self.filters addFilterWithID:filterID];
-        [self.filters addFilterWithID:HB_FILTER_COMB_DETECT];
+        [self.job.filters addFilterWithID:filterID];
+        [self.job.filters addFilterWithID:HB_FILTER_COMB_DETECT];
     }
     else
     {
-        [self.filters removeFilterWithID:HB_FILTER_COMB_DETECT];
+        [self.job.filters removeFilterWithID:HB_FILTER_COMB_DETECT];
     }
 
     if (self.onChange)
@@ -265,15 +271,15 @@ static NSButton *HBMoreCheckBox(NSString *title, id target, SEL action)
 
 - (IBAction)rotationChanged:(id)sender
 {
-    if (self.picture == nil || self.reloading)
+    if (self.job == nil || self.reloading)
     {
         return;
     }
 
     int angle = [self.rotationPopUp.selectedItem.representedObject intValue];
-    if (angle != self.picture.angle)
+    if (angle != self.job.picture.angle)
     {
-        self.picture.angle = angle;
+        self.job.picture.angle = angle;
     }
 
     if (self.onChange)
@@ -284,12 +290,12 @@ static NSButton *HBMoreCheckBox(NSString *title, id target, SEL action)
 
 - (IBAction)flipChanged:(id)sender
 {
-    if (self.picture == nil || self.reloading)
+    if (self.job == nil || self.reloading)
     {
         return;
     }
 
-    self.picture.flip = self.flipCheck.state == NSControlStateValueOn;
+    self.job.picture.flip = self.flipCheck.state == NSControlStateValueOn;
 
     if (self.onChange)
     {

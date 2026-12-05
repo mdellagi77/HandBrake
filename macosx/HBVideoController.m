@@ -85,7 +85,6 @@ static NSView *HBSpacer(void)
 @property (nonatomic, strong, nullable) NSPopover *subtitlesPopover;
 @property (nonatomic, strong, nullable) HBSubtitlesPopoverViewController *subtitlesPopoverController;
 
-@property (nonatomic, strong) NSButton *webOptimizedCheckBox;
 @property (nonatomic, strong) NSButton *moreButton;
 @property (nonatomic, strong, nullable) NSPopover *morePopover;
 @property (nonatomic, strong, nullable) HBMorePopoverViewController *morePopoverController;
@@ -180,7 +179,7 @@ static NSView *HBSpacer(void)
         [videoCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
         [previewCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
         [timelineCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
-        [videoCard.heightAnchor constraintEqualToConstant:176],
+        [videoCard.heightAnchor constraintEqualToConstant:150],
         [previewCard.heightAnchor constraintGreaterThanOrEqualToConstant:96],
         [timelineCard.heightAnchor constraintEqualToConstant:116],
         [self.encoderPopUp.widthAnchor constraintGreaterThanOrEqualToConstant:240],
@@ -215,7 +214,10 @@ static NSView *HBSpacer(void)
     self.sizeEstimateLabel.textColor = NSColor.secondaryLabelColor;
     [self.sizeEstimateLabel setContentCompressionResistancePriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
-    NSStackView *headerRow = [NSStackView stackViewWithViews:@[title, HBSpacer(), self.sizeEstimateLabel]];
+    self.moreButton = HBButton(NSLocalizedString(@"More…", @"Video -> More button"), self, @selector(showMorePopover:));
+    [self.moreButton setContentHuggingPriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSStackView *headerRow = [NSStackView stackViewWithViews:@[title, HBSpacer(), self.moreButton]];
     headerRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     headerRow.alignment = NSLayoutAttributeCenterY;
     headerRow.spacing = 8;
@@ -225,7 +227,7 @@ static NSView *HBSpacer(void)
     self.encoderPopUp.font = [NSFont systemFontOfSize:13 weight:NSFontWeightMedium];
     self.encoderPopUp.target = self;
     self.encoderPopUp.action = @selector(encoderPopUpChanged:);
-    [self.encoderPopUp setContentHuggingPriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [self.encoderPopUp setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
 
     self.formatPopUp = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     self.formatPopUp.controlSize = NSControlSizeSmall;
@@ -238,7 +240,9 @@ static NSView *HBSpacer(void)
         HBLabel(NSLocalizedString(@"Codec", @"Video -> Codec label"), 12, NSFontWeightMedium),
         self.encoderPopUp,
         HBLabel(NSLocalizedString(@"Format", @"Video -> Format label"), 12, NSFontWeightMedium),
-        self.formatPopUp
+        self.formatPopUp,
+        self.sizeEstimateLabel,
+        HBSpacer()
     ]];
     encoderRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     encoderRow.alignment = NSLayoutAttributeCenterY;
@@ -272,7 +276,6 @@ static NSView *HBSpacer(void)
     NSStackView *audioRow = [NSStackView stackViewWithViews:@[
         HBLabel(NSLocalizedString(@"Audio", @"Video -> Audio label"), 12, NSFontWeightMedium),
         self.audioSummaryLabel,
-        HBSpacer(),
         self.audioEditButton
     ]];
     audioRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
@@ -290,34 +293,13 @@ static NSView *HBSpacer(void)
     NSStackView *subtitlesRow = [NSStackView stackViewWithViews:@[
         HBLabel(NSLocalizedString(@"Subtitles", @"Video -> Subtitles label"), 12, NSFontWeightMedium),
         self.subtitlesSummaryLabel,
-        HBSpacer(),
         self.subtitlesEditButton
     ]];
     subtitlesRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     subtitlesRow.alignment = NSLayoutAttributeCenterY;
     subtitlesRow.spacing = 8;
 
-    self.webOptimizedCheckBox = [NSButton checkboxWithTitle:NSLocalizedString(@"Web Optimized", @"Video -> Web optimized checkbox")
-                                                     target:self
-                                                     action:@selector(webOptimizedChanged:)];
-    self.webOptimizedCheckBox.controlSize = NSControlSizeSmall;
-    self.webOptimizedCheckBox.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
-    self.webOptimizedCheckBox.toolTip = NSLocalizedString(@"Move the movie index to the start of the file so it can begin playing before it is fully downloaded.",
-                                                          @"Video -> Web optimized tooltip");
-
-    self.moreButton = HBButton(NSLocalizedString(@"More…", @"Video -> More button"), self, @selector(showMorePopover:));
-    [self.moreButton setContentHuggingPriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
-
-    NSStackView *footerRow = [NSStackView stackViewWithViews:@[
-        self.webOptimizedCheckBox,
-        HBSpacer(),
-        self.moreButton
-    ]];
-    footerRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
-    footerRow.alignment = NSLayoutAttributeCenterY;
-    footerRow.spacing = 8;
-
-    NSStackView *content = [NSStackView stackViewWithViews:@[headerRow, encoderRow, qualityRow, audioRow, subtitlesRow, footerRow]];
+    NSStackView *content = [NSStackView stackViewWithViews:@[headerRow, encoderRow, qualityRow, audioRow, subtitlesRow]];
     content.orientation = NSUserInterfaceLayoutOrientationVertical;
     content.alignment = NSLayoutAttributeLeading;
     content.spacing = 6;
@@ -334,7 +316,6 @@ static NSView *HBSpacer(void)
         [qualityRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
         [audioRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
         [subtitlesRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
-        [footerRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
     ]];
 
     [self.qualitySlider bind:NSEnabledBinding
@@ -544,7 +525,6 @@ static NSView *HBSpacer(void)
     self.audioEditButton.enabled = (job != nil);
     self.subtitlesEditButton.enabled = (job != nil);
     self.moreButton.enabled = (job != nil);
-    [self refreshWebOptimized];
 
     if (job == nil)
     {
@@ -590,7 +570,6 @@ static NSView *HBSpacer(void)
 {
     [self refreshFormatPopUp];
     [self refreshVideoEncoderPopUp];
-    [self refreshWebOptimized];
     [self updateSummaries];
     [self scheduleSizeEstimate];
 }
@@ -679,26 +658,6 @@ static NSView *HBSpacer(void)
     {
         self.job.container = container.intValue;
     }
-
-    [self refreshWebOptimized];
-}
-
-- (void)refreshWebOptimized
-{
-    BOOL mp4 = self.job != nil && (self.job.container & HB_MUX_MASK_MP4) != 0;
-
-    self.webOptimizedCheckBox.enabled = mp4;
-    self.webOptimizedCheckBox.state = (self.job != nil && self.job.optimize) ? NSControlStateValueOn : NSControlStateValueOff;
-}
-
-- (IBAction)webOptimizedChanged:(id)sender
-{
-    if (self.job == nil)
-    {
-        return;
-    }
-
-    self.job.optimize = self.webOptimizedCheckBox.state == NSControlStateValueOn;
 }
 
 - (IBAction)encoderPopUpChanged:(id)sender
@@ -1442,8 +1401,7 @@ static NSView *HBSpacer(void)
     [self closePopovers];
 
     HBMorePopoverViewController *controller = [[HBMorePopoverViewController alloc] init];
-    controller.picture = self.job.picture;
-    controller.filters = self.job.filters;
+    controller.job = self.job;
 
     __weak typeof(self) weakSelf = self;
     controller.onChange = ^{
