@@ -179,7 +179,7 @@ static NSView *HBSpacer(void)
         [videoCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
         [previewCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
         [timelineCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
-        [videoCard.heightAnchor constraintEqualToConstant:150],
+        [videoCard.heightAnchor constraintEqualToConstant:128],
         [previewCard.heightAnchor constraintGreaterThanOrEqualToConstant:96],
         [timelineCard.heightAnchor constraintEqualToConstant:116],
         [self.encoderPopUp.widthAnchor constraintGreaterThanOrEqualToConstant:240],
@@ -214,11 +214,6 @@ static NSView *HBSpacer(void)
     self.moreButton = HBButton(NSLocalizedString(@"More…", @"Video -> More button"), self, @selector(showMorePopover:));
     [self.moreButton setContentHuggingPriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
 
-    NSStackView *headerRow = [NSStackView stackViewWithViews:@[HBSpacer(), self.moreButton]];
-    headerRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
-    headerRow.alignment = NSLayoutAttributeCenterY;
-    headerRow.spacing = 8;
-
     self.encoderPopUp = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     self.encoderPopUp.controlSize = NSControlSizeRegular;
     self.encoderPopUp.font = [NSFont systemFontOfSize:13 weight:NSFontWeightMedium];
@@ -239,7 +234,8 @@ static NSView *HBSpacer(void)
         HBLabel(NSLocalizedString(@"Format", @"Video -> Format label"), 12, NSFontWeightMedium),
         self.formatPopUp,
         self.sizeEstimateLabel,
-        HBSpacer()
+        HBSpacer(),
+        self.moreButton
     ]];
     encoderRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     encoderRow.alignment = NSLayoutAttributeCenterY;
@@ -296,7 +292,7 @@ static NSView *HBSpacer(void)
     subtitlesRow.alignment = NSLayoutAttributeCenterY;
     subtitlesRow.spacing = 8;
 
-    NSStackView *content = [NSStackView stackViewWithViews:@[headerRow, encoderRow, qualityRow, audioRow, subtitlesRow]];
+    NSStackView *content = [NSStackView stackViewWithViews:@[encoderRow, qualityRow, audioRow, subtitlesRow]];
     content.orientation = NSUserInterfaceLayoutOrientationVertical;
     content.alignment = NSLayoutAttributeLeading;
     content.spacing = 6;
@@ -308,7 +304,6 @@ static NSView *HBSpacer(void)
         [content.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-14],
         [content.topAnchor constraintEqualToAnchor:card.topAnchor constant:12],
         [content.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-12],
-        [headerRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
         [encoderRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
         [qualityRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
         [audioRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
