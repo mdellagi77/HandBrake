@@ -128,6 +128,18 @@ NSString *HBAudioEncoderChangedNotification = @"HBAudioEncoderChangedNotificatio
     [self addNoneTrack];
 }
 
+- (nullable HBAudioTrack *)addTrackForSourceTrackAtIndex:(NSUInteger)sourceIndex
+{
+    if (sourceIndex == NONE_TRACK_INDEX || sourceIndex >= self.sourceTracks.count)
+    {
+        return nil;
+    }
+
+    HBAudioTrack *track = [self trackFromSourceTrackIndex:sourceIndex];
+    [self addTrack:track];
+    return track;
+}
+
 - (void)removeAll
 {
     [self removeTracksAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.tracks.count)]];

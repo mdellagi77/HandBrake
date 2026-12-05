@@ -197,6 +197,27 @@
     [self validatePassthru];
 }
 
+- (nullable HBSubtitlesTrack *)addTrackForSourceTrackAtIndex:(NSUInteger)sourceIndex
+{
+    if (sourceIndex == NONE_TRACK_INDEX || sourceIndex >= self.sourceTracks.count)
+    {
+        return nil;
+    }
+
+    HBSubtitlesTrack *track = [self trackFromSourceTrackIndex:sourceIndex];
+
+    if (sourceIndex == FOREIGN_TRACK_INDEX)
+    {
+        [self insertObject:track inTracksAtIndex:0];
+    }
+    else
+    {
+        [self addTrack:track];
+    }
+
+    return track;
+}
+
 - (void)removeAll
 {
     [self removeTracksAtIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, self.tracks.count)]];

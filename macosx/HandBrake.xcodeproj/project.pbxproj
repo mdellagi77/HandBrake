@@ -39,6 +39,7 @@
 		5EBBA3AEB5A4012C443F6BD2 /* HBModernSlider.m in Sources */ = {isa = PBXBuildFile; fileRef = 5B18833B3E8D348A9BB16008 /* HBModernSlider.m */; };
 		7E1D052DEAFCDC954A37D964 /* HBEncodeSizeEstimator.m in Sources */ = {isa = PBXBuildFile; fileRef = 413E765F613509F0073A8400 /* HBEncodeSizeEstimator.m */; };
 		7E4473BFAD02E84C55F587B1 /* HBFramePreviewProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = 4913D9733742C623CA150A8F /* HBFramePreviewProvider.m */; };
+		91797E515DAC3A9889280BF9 /* HBAudioPopoverViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9395DA908C0A92A18FDDABC9 /* HBAudioPopoverViewController.m */; };
 		A900E6BD1D7B1B5A00CB6C0A /* libopus.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A900E6BC1D7B1B4800CB6C0A /* libopus.a */; };
 		A90273D42FB879F3003D5DE1 /* HBFilter+UIAdditions.m in Sources */ = {isa = PBXBuildFile; fileRef = A90273D32FB879F3003D5DE1 /* HBFilter+UIAdditions.m */; };
 		A90273D52FB879F3003D5DE1 /* HBFilter+UIAdditions.h in Headers */ = {isa = PBXBuildFile; fileRef = A90273D22FB879F3003D5DE1 /* HBFilter+UIAdditions.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -282,6 +283,7 @@
 		D3DE8068397234C85759B2A7 /* minibreak.icon in Resources */ = {isa = PBXBuildFile; fileRef = 13D813D6ED0694AC8F19C68C /* minibreak.icon */; };
 		D86C9DD51C6D372500F06F1B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D86C9DD41C6D372500F06F1B /* Assets.xcassets */; };
 		E1408D94B85AFFF2EBD8ADB3 /* HBTimelineView.m in Sources */ = {isa = PBXBuildFile; fileRef = FDDF0B3B3C9C344DABE96B04 /* HBTimelineView.m */; };
+		F2A7B982E2F52E65F6546521 /* HBSubtitlesPopoverViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 155A3F33C68A60AC78DA2676 /* HBSubtitlesPopoverViewController.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -410,6 +412,7 @@
 		0772895FEF102C0AC02CA186 /* HBEncodeSizeEstimator.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = HBEncodeSizeEstimator.h; sourceTree = "<group>"; };
 		0C694D3031C56F9124526C72 /* HBFramePreviewProvider.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = HBFramePreviewProvider.h; sourceTree = "<group>"; };
 		13D813D6ED0694AC8F19C68C /* minibreak.icon */ = {isa = PBXFileReference; includeInIndex = 1; path = minibreak.icon; sourceTree = "<group>"; };
+		155A3F33C68A60AC78DA2676 /* HBSubtitlesPopoverViewController.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = HBSubtitlesPopoverViewController.m; sourceTree = "<group>"; };
 		1C0695AB20BD193D001543DA /* libswresample.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libswresample.a; path = external/contrib/lib/libswresample.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C15C82B1CD7722500368223 /* libharfbuzz.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libharfbuzz.a; path = external/contrib/lib/libharfbuzz.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C280BF320BD58DD00D5ECC2 /* libspeex.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libspeex.a; path = external/contrib/lib/libspeex.a; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -461,6 +464,7 @@
 		27D6C73D14B102DA00B785E4 /* libvorbis.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libvorbis.a; path = external/contrib/lib/libvorbis.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		27D6C73E14B102DA00B785E4 /* libvorbisenc.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libvorbisenc.a; path = external/contrib/lib/libvorbisenc.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		27D6C73F14B102DA00B785E4 /* libx264.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libx264.a; path = external/contrib/lib/libx264.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		28A3E19725B6317B2E9D1E3A /* HBSubtitlesPopoverViewController.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = HBSubtitlesPopoverViewController.h; sourceTree = "<group>"; };
 		2CA0FEFBA0132928E82245C8 /* HBCardView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = HBCardView.m; sourceTree = "<group>"; };
 		413E765F613509F0073A8400 /* HBEncodeSizeEstimator.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = HBEncodeSizeEstimator.m; sourceTree = "<group>"; };
 		46AB433315F98A2B009C0961 /* HBDockTextField.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBDockTextField.h; sourceTree = "<group>"; };
@@ -469,6 +473,8 @@
 		4913D9733742C623CA150A8F /* HBFramePreviewProvider.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = HBFramePreviewProvider.m; sourceTree = "<group>"; };
 		5B18833B3E8D348A9BB16008 /* HBModernSlider.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = HBModernSlider.m; sourceTree = "<group>"; };
 		663D6F02C914997BEFEF8A4F /* HBCardView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = HBCardView.h; sourceTree = "<group>"; };
+		8B8EB017EF8A6CA76EEA2106 /* HBAudioPopoverViewController.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = HBAudioPopoverViewController.h; sourceTree = "<group>"; };
+		9395DA908C0A92A18FDDABC9 /* HBAudioPopoverViewController.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = HBAudioPopoverViewController.m; sourceTree = "<group>"; };
 		A900E6BC1D7B1B4800CB6C0A /* libopus.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libopus.a; path = external/contrib/lib/libopus.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		A90273D22FB879F3003D5DE1 /* HBFilter+UIAdditions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "HBFilter+UIAdditions.h"; sourceTree = "<group>"; };
 		A90273D32FB879F3003D5DE1 /* HBFilter+UIAdditions.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "HBFilter+UIAdditions.m"; sourceTree = "<group>"; };
@@ -1674,6 +1680,10 @@
 				FDDF0B3B3C9C344DABE96B04 /* HBTimelineView.m */,
 				0C694D3031C56F9124526C72 /* HBFramePreviewProvider.h */,
 				4913D9733742C623CA150A8F /* HBFramePreviewProvider.m */,
+				8B8EB017EF8A6CA76EEA2106 /* HBAudioPopoverViewController.h */,
+				9395DA908C0A92A18FDDABC9 /* HBAudioPopoverViewController.m */,
+				28A3E19725B6317B2E9D1E3A /* HBSubtitlesPopoverViewController.h */,
+				155A3F33C68A60AC78DA2676 /* HBSubtitlesPopoverViewController.m */,
 			);
 			name = "View Controllers";
 			sourceTree = "<group>";
@@ -2212,6 +2222,8 @@
 				5EBBA3AEB5A4012C443F6BD2 /* HBModernSlider.m in Sources */,
 				E1408D94B85AFFF2EBD8ADB3 /* HBTimelineView.m in Sources */,
 				7E4473BFAD02E84C55F587B1 /* HBFramePreviewProvider.m in Sources */,
+				91797E515DAC3A9889280BF9 /* HBAudioPopoverViewController.m in Sources */,
+				F2A7B982E2F52E65F6546521 /* HBSubtitlesPopoverViewController.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

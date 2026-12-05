@@ -15,8 +15,12 @@
 #import "HBPreviewView.h"
 #import "HBTimelineView.h"
 #import "HBPreferencesKeys.h"
+#import "HBAudioPopoverViewController.h"
+#import "HBSubtitlesPopoverViewController.h"
 
 @import HandBrakeKit;
+
+#include "handbrake/handbrake.h"
 
 static void *HBVideoControllerContext = &HBVideoControllerContext;
 
@@ -50,9 +54,18 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     return button;
 }
 
-@interface HBVideoController () <HBTimelineViewDelegate, NSTextFieldDelegate>
+static NSView *HBSpacer(void)
+{
+    NSView *spacer = [[NSView alloc] initWithFrame:NSZeroRect];
+    [spacer setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [spacer setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    return spacer;
+}
+
+@interface HBVideoController () <HBTimelineViewDelegate, NSTextFieldDelegate, NSPopoverDelegate>
 
 @property (nonatomic, strong) NSPopUpButton *encoderPopUp;
+@property (nonatomic, strong) NSPopUpButton *formatPopUp;
 @property (nonatomic, strong) HBModernSlider *qualitySlider;
 @property (nonatomic, strong) NSTextField *qualityValueLabel;
 @property (nonatomic, strong) NSTextField *qualityDescriptorLabel;
@@ -60,6 +73,16 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
 @property (nonatomic) double qualityMinValue;
 @property (nonatomic) double qualityMaxValue;
 @property (nonatomic) int qualityDirection;
+
+@property (nonatomic, strong) NSTextField *audioSummaryLabel;
+@property (nonatomic, strong) NSButton *audioEditButton;
+@property (nonatomic, strong, nullable) NSPopover *audioPopover;
+@property (nonatomic, strong, nullable) HBAudioPopoverViewController *audioPopoverController;
+
+@property (nonatomic, strong) NSTextField *subtitlesSummaryLabel;
+@property (nonatomic, strong) NSButton *subtitlesEditButton;
+@property (nonatomic, strong, nullable) NSPopover *subtitlesPopover;
+@property (nonatomic, strong, nullable) HBSubtitlesPopoverViewController *subtitlesPopoverController;
 
 @property (nonatomic, strong) HBPreviewView *previewView;
 @property (nonatomic, strong) NSTextField *previewTimeLabel;
@@ -109,6 +132,9 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
 {
     [NSObject cancelPreviousPerformRequestsWithTarget:self];
 
+    [self removeJobObservers];
+    [self closePopovers];
+
     [self removeObserver:self forKeyPath:@"video.encoder" context:HBVideoControllerContext];
     [self removeObserver:self forKeyPath:@"video.quality" context:HBVideoControllerContext];
     [NSUserDefaultsController.sharedUserDefaultsController removeObserver:self forKeyPath:@"values.HBx264CqSliderFractional" context:HBVideoControllerContext];
@@ -148,10 +174,11 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
         [videoCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
         [previewCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
         [timelineCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
-        [videoCard.heightAnchor constraintEqualToConstant:124],
-        [previewCard.heightAnchor constraintGreaterThanOrEqualToConstant:116],
+        [videoCard.heightAnchor constraintEqualToConstant:150],
+        [previewCard.heightAnchor constraintGreaterThanOrEqualToConstant:96],
         [timelineCard.heightAnchor constraintEqualToConstant:116],
-        [self.encoderPopUp.widthAnchor constraintGreaterThanOrEqualToConstant:260],
+        [self.encoderPopUp.widthAnchor constraintGreaterThanOrEqualToConstant:240],
+        [self.formatPopUp.widthAnchor constraintGreaterThanOrEqualToConstant:86],
         [self.qualitySlider.widthAnchor constraintGreaterThanOrEqualToConstant:300],
         [self.qualityValueLabel.widthAnchor constraintGreaterThanOrEqualToConstant:62],
         [self.qualityDescriptorLabel.widthAnchor constraintGreaterThanOrEqualToConstant:78],
@@ -178,12 +205,35 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     NSTextField *title = HBLabel(NSLocalizedString(@"ENCODE", @"Video card title"), 10, NSFontWeightSemibold);
     title.textColor = NSColor.secondaryLabelColor;
 
+    self.sizeEstimateLabel = HBLabel(NSLocalizedString(@"Estimated size: —", @"Video -> Estimated size"), NSFont.smallSystemFontSize, NSFontWeightRegular);
+    self.sizeEstimateLabel.textColor = NSColor.secondaryLabelColor;
+    [self.sizeEstimateLabel setContentCompressionResistancePriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSStackView *headerRow = [NSStackView stackViewWithViews:@[title, HBSpacer(), self.sizeEstimateLabel]];
+    headerRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    headerRow.alignment = NSLayoutAttributeCenterY;
+    headerRow.spacing = 8;
+
     self.encoderPopUp = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
     self.encoderPopUp.controlSize = NSControlSizeRegular;
     self.encoderPopUp.font = [NSFont systemFontOfSize:13 weight:NSFontWeightMedium];
+    self.encoderPopUp.target = self;
+    self.encoderPopUp.action = @selector(encoderPopUpChanged:);
     [self.encoderPopUp setContentHuggingPriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
 
-    NSStackView *encoderRow = [NSStackView stackViewWithViews:@[HBLabel(NSLocalizedString(@"Codec", @"Video -> Codec label"), 12, NSFontWeightMedium), self.encoderPopUp]];
+    self.formatPopUp = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
+    self.formatPopUp.controlSize = NSControlSizeSmall;
+    self.formatPopUp.font = [NSFont systemFontOfSize:12 weight:NSFontWeightMedium];
+    self.formatPopUp.target = self;
+    self.formatPopUp.action = @selector(formatPopUpChanged:);
+    [self.formatPopUp setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSStackView *encoderRow = [NSStackView stackViewWithViews:@[
+        HBLabel(NSLocalizedString(@"Codec", @"Video -> Codec label"), 12, NSFontWeightMedium),
+        self.encoderPopUp,
+        HBLabel(NSLocalizedString(@"Format", @"Video -> Format label"), 12, NSFontWeightMedium),
+        self.formatPopUp
+    ]];
     encoderRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     encoderRow.alignment = NSLayoutAttributeCenterY;
     encoderRow.spacing = 10;
@@ -205,13 +255,46 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     qualityRow.alignment = NSLayoutAttributeCenterY;
     qualityRow.spacing = 10;
 
-    self.sizeEstimateLabel = HBLabel(NSLocalizedString(@"Estimated size: —", @"Video -> Estimated size"), NSFont.smallSystemFontSize, NSFontWeightRegular);
-    self.sizeEstimateLabel.textColor = NSColor.secondaryLabelColor;
+    self.audioSummaryLabel = HBLabel(@"", 11, NSFontWeightRegular);
+    self.audioSummaryLabel.textColor = NSColor.secondaryLabelColor;
+    self.audioSummaryLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+    [self.audioSummaryLabel setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
 
-    NSStackView *content = [NSStackView stackViewWithViews:@[title, encoderRow, qualityRow, self.sizeEstimateLabel]];
+    self.audioEditButton = HBButton(NSLocalizedString(@"Edit", @"Audio summary edit button"), self, @selector(showAudioPopover:));
+    [self.audioEditButton setContentHuggingPriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSStackView *audioRow = [NSStackView stackViewWithViews:@[
+        HBLabel(NSLocalizedString(@"Audio", @"Video -> Audio label"), 12, NSFontWeightMedium),
+        self.audioSummaryLabel,
+        HBSpacer(),
+        self.audioEditButton
+    ]];
+    audioRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    audioRow.alignment = NSLayoutAttributeCenterY;
+    audioRow.spacing = 8;
+
+    self.subtitlesSummaryLabel = HBLabel(@"", 11, NSFontWeightRegular);
+    self.subtitlesSummaryLabel.textColor = NSColor.secondaryLabelColor;
+    self.subtitlesSummaryLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+    [self.subtitlesSummaryLabel setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    self.subtitlesEditButton = HBButton(NSLocalizedString(@"Edit", @"Subtitles summary edit button"), self, @selector(showSubtitlesPopover:));
+    [self.subtitlesEditButton setContentHuggingPriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSStackView *subtitlesRow = [NSStackView stackViewWithViews:@[
+        HBLabel(NSLocalizedString(@"Subtitles", @"Video -> Subtitles label"), 12, NSFontWeightMedium),
+        self.subtitlesSummaryLabel,
+        HBSpacer(),
+        self.subtitlesEditButton
+    ]];
+    subtitlesRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    subtitlesRow.alignment = NSLayoutAttributeCenterY;
+    subtitlesRow.spacing = 8;
+
+    NSStackView *content = [NSStackView stackViewWithViews:@[headerRow, encoderRow, qualityRow, audioRow, subtitlesRow]];
     content.orientation = NSUserInterfaceLayoutOrientationVertical;
     content.alignment = NSLayoutAttributeLeading;
-    content.spacing = 7;
+    content.spacing = 6;
 
     [card addSubview:content];
     content.translatesAutoresizingMaskIntoConstraints = NO;
@@ -220,19 +303,12 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
         [content.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-14],
         [content.topAnchor constraintEqualToAnchor:card.topAnchor constant:12],
         [content.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-12],
+        [headerRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
         [encoderRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
         [qualityRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
+        [audioRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
+        [subtitlesRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
     ]];
-
-    [self.encoderPopUp bind:NSContentBinding
-                   toObject:self
-                withKeyPath:@"video.encoders"
-                    options:nil];
-
-    [self.encoderPopUp bind:NSSelectedValueBinding
-                   toObject:self
-                withKeyPath:@"video.encoder"
-                    options:@{NSValueTransformerBindingOption: [HBVideoEncoderTransformer new]}];
 
     [self.qualitySlider bind:NSEnabledBinding
                     toObject:self
@@ -374,6 +450,7 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
             {
                 self.video.qualityType = HBVideoQualityTypeConstantQuality;
             }
+            [self refreshVideoEncoderPopUp];
             [self setupQualitySlider];
             [self updateQualityValueLabel];
             [self scheduleSizeEstimate];
@@ -407,12 +484,17 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
 
     [self setupQualitySlider];
     [self updateQualityValueLabel];
+    [self refreshVideoEncoderPopUp];
     [self scheduleSizeEstimate];
 }
 
 - (void)setJob:(HBJob *)job
 {
+    [self removeJobObservers];
+    [self closePopovers];
+
     _job = job;
+    [self addJobObservers];
 
     [self.previewProvider invalidate];
     self.previewProvider = nil;
@@ -424,9 +506,16 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
 
     self.video = job.video;
 
+    [self refreshFormatPopUp];
+    [self refreshVideoEncoderPopUp];
+    [self updateSummaries];
     [self updateRangeControls];
     [self updateTimelineFromRange];
     [self updatePreviewTimeLabel];
+
+    self.formatPopUp.enabled = (job != nil);
+    self.audioEditButton.enabled = (job != nil);
+    self.subtitlesEditButton.enabled = (job != nil);
 
     if (job == nil)
     {
@@ -439,6 +528,146 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     {
         [self scheduleSizeEstimate];
         [self requestPreviewAtFrame:self.timelineView.previewFrame exact:YES];
+    }
+}
+
+#pragma mark - Job notifications
+
+- (void)addJobObservers
+{
+    if (self.job == nil)
+    {
+        return;
+    }
+
+    NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+    [center addObserver:self selector:@selector(containerChanged:) name:HBContainerChangedNotification object:self.job];
+    [center addObserver:self selector:@selector(audioEncoderChanged:) name:HBAudioEncoderChangedNotification object:self.job.audio];
+}
+
+- (void)removeJobObservers
+{
+    if (self.job == nil)
+    {
+        return;
+    }
+
+    NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+    [center removeObserver:self name:HBContainerChangedNotification object:self.job];
+    [center removeObserver:self name:HBAudioEncoderChangedNotification object:self.job.audio];
+}
+
+- (void)containerChanged:(NSNotification *)notification
+{
+    [self refreshFormatPopUp];
+    [self refreshVideoEncoderPopUp];
+    [self updateSummaries];
+    [self scheduleSizeEstimate];
+}
+
+- (void)audioEncoderChanged:(NSNotification *)notification
+{
+    [self updateAudioSummary];
+    [self scheduleSizeEstimate];
+}
+
+#pragma mark - Format and encoder popups
+
+- (void)refreshFormatPopUp
+{
+    if (self.job == nil)
+    {
+        [self.formatPopUp removeAllItems];
+        self.formatPopUp.enabled = NO;
+        return;
+    }
+
+    NSArray<NSString *> *titles = self.job.containers;
+    if ([self.formatPopUp.itemTitles isEqualToArray:titles] == NO)
+    {
+        [self.formatPopUp removeAllItems];
+        [self.formatPopUp addItemsWithTitles:titles];
+    }
+
+    NSString *name = [[HBContainerTransformer new] transformedValue:@(self.job.container)];
+    if (name.length && [self.formatPopUp indexOfItemWithTitle:name] != -1)
+    {
+        [self.formatPopUp selectItemWithTitle:name];
+    }
+    else if (self.formatPopUp.numberOfItems > 0)
+    {
+        [self.formatPopUp selectItemAtIndex:0];
+    }
+
+    self.formatPopUp.enabled = (self.formatPopUp.numberOfItems > 0);
+}
+
+- (void)refreshVideoEncoderPopUp
+{
+    if (self.video == nil)
+    {
+        [self.encoderPopUp removeAllItems];
+        self.encoderPopUp.enabled = NO;
+        return;
+    }
+
+    NSArray<NSString *> *titles = self.video.encoders;
+    if ([self.encoderPopUp.itemTitles isEqualToArray:titles] == NO)
+    {
+        [self.encoderPopUp removeAllItems];
+        [self.encoderPopUp addItemsWithTitles:titles];
+    }
+
+    NSString *name = [[HBVideoEncoderTransformer new] transformedValue:@(self.video.encoder)];
+    if (name.length && [self.encoderPopUp indexOfItemWithTitle:name] != -1)
+    {
+        [self.encoderPopUp selectItemWithTitle:name];
+    }
+    else if (self.encoderPopUp.numberOfItems > 0)
+    {
+        [self.encoderPopUp selectItemAtIndex:0];
+    }
+
+    self.encoderPopUp.enabled = (self.encoderPopUp.numberOfItems > 0);
+}
+
+- (IBAction)formatPopUpChanged:(id)sender
+{
+    if (self.job == nil)
+    {
+        return;
+    }
+
+    NSString *title = self.formatPopUp.titleOfSelectedItem;
+    if (title == nil)
+    {
+        return;
+    }
+
+    NSNumber *container = [[HBContainerTransformer new] reverseTransformedValue:title];
+    if (container != nil && container.intValue != self.job.container)
+    {
+        self.job.container = container.intValue;
+    }
+}
+
+- (IBAction)encoderPopUpChanged:(id)sender
+{
+    if (self.video == nil)
+    {
+        return;
+    }
+
+    NSString *title = self.encoderPopUp.titleOfSelectedItem;
+    if (title == nil)
+    {
+        return;
+    }
+
+    int encoder = [[[HBVideoEncoderTransformer new] reverseTransformedValue:title] intValue];
+    if (encoder != 0 && encoder != self.video.encoder)
+    {
+        self.video.encoder = encoder;
     }
 }
 
@@ -918,6 +1147,252 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(startSizeEstimate) object:nil];
     [self.sizeEstimator cancel];
     self.sizeEstimator = nil;
+}
+
+#pragma mark - Audio and subtitles summaries
+
+- (void)updateSummaries
+{
+    [self updateAudioSummary];
+    [self updateSubtitlesSummary];
+}
+
+- (void)updateAudioSummary
+{
+    self.audioSummaryLabel.stringValue = [self audioSummary];
+}
+
+- (void)updateSubtitlesSummary
+{
+    self.subtitlesSummaryLabel.stringValue = [self subtitlesSummary];
+}
+
+- (NSString *)audioSummary
+{
+    if (self.job == nil)
+    {
+        return @"—";
+    }
+
+    NSMutableArray<HBAudioTrack *> *tracks = [NSMutableArray array];
+    for (HBAudioTrack *track in self.job.audio.tracks)
+    {
+        if (track.isEnabled)
+        {
+            [tracks addObject:track];
+        }
+    }
+
+    if (tracks.count == 0)
+    {
+        return NSLocalizedString(@"None", @"Audio summary none");
+    }
+
+    HBAudioTrack *track = tracks.firstObject;
+    NSMutableArray<NSString *> *parts = [NSMutableArray array];
+
+    NSString *encoder = [[HBEncoderTransformer new] transformedValue:@(track.encoder)];
+    [parts addObject:encoder.length ? encoder : NSLocalizedString(@"Unknown", @"Audio summary unknown encoder")];
+
+    if ((track.encoder & HB_ACODEC_PASS_FLAG) == 0)
+    {
+        NSString *mixdown = [[HBMixdownTransformer new] transformedValue:@(track.mixdown)];
+        if (mixdown.length)
+        {
+            [parts addObject:mixdown];
+        }
+
+        if (track.bitRate > 0)
+        {
+            [parts addObject:[NSString stringWithFormat:@"%d kbps", track.bitRate]];
+        }
+        else if (track.quality >= 0)
+        {
+            [parts addObject:[NSString stringWithFormat:@"Q %.2f", track.quality]];
+        }
+    }
+
+    NSString *summary = [parts componentsJoinedByString:@" "];
+
+    if (tracks.count == 1)
+    {
+        summary = [summary stringByAppendingFormat:@" · %@ %lu",
+                   NSLocalizedString(@"Track", @"Audio summary track label"),
+                   (unsigned long)track.sourceTrackIdx];
+    }
+    else
+    {
+        summary = [summary stringByAppendingFormat:@" · %lu %@",
+                   (unsigned long)tracks.count,
+                   NSLocalizedString(@"tracks", @"Audio summary tracks label")];
+    }
+
+    return summary;
+}
+
+- (NSString *)subtitlesSummary
+{
+    if (self.job == nil)
+    {
+        return @"—";
+    }
+
+    NSMutableArray<HBSubtitlesTrack *> *tracks = [NSMutableArray array];
+    for (HBSubtitlesTrack *track in self.job.subtitles.tracks)
+    {
+        if (track.isEnabled)
+        {
+            [tracks addObject:track];
+        }
+    }
+
+    if (tracks.count == 0)
+    {
+        return NSLocalizedString(@"Off", @"Subtitles summary off");
+    }
+
+    HBSubtitlesTrack *track = tracks.firstObject;
+    NSString *name = @"";
+    if (track.sourceTrackIdx < self.job.subtitles.sourceTracks.count)
+    {
+        name = self.job.subtitles.sourceTracks[track.sourceTrackIdx].displayName;
+    }
+
+    if (track.sourceTrackIdx == 1)
+    {
+        name = NSLocalizedString(@"Foreign audio", @"Subtitles summary foreign audio");
+    }
+
+    if (track.burnedIn)
+    {
+        name = [name stringByAppendingFormat:@", %@", NSLocalizedString(@"burned in", @"Subtitles summary burned in")];
+    }
+    else if (track.forcedOnly)
+    {
+        name = [name stringByAppendingFormat:@", %@", NSLocalizedString(@"forced", @"Subtitles summary forced")];
+    }
+
+    if (tracks.count == 1)
+    {
+        return [name stringByAppendingFormat:@" · %@ %lu",
+                NSLocalizedString(@"Track", @"Subtitles summary track label"),
+                (unsigned long)track.sourceTrackIdx];
+    }
+
+    return [name stringByAppendingFormat:@" · +%lu", (unsigned long)(tracks.count - 1)];
+}
+
+#pragma mark - Popovers
+
+- (void)closePopovers
+{
+    if (self.audioPopover.shown)
+    {
+        [self.audioPopover close];
+    }
+    self.audioPopover = nil;
+    self.audioPopoverController = nil;
+
+    if (self.subtitlesPopover.shown)
+    {
+        [self.subtitlesPopover close];
+    }
+    self.subtitlesPopover = nil;
+    self.subtitlesPopoverController = nil;
+}
+
+- (IBAction)showAudioPopover:(NSButton *)sender
+{
+    if (self.job == nil)
+    {
+        return;
+    }
+
+    if (self.audioPopover.shown)
+    {
+        [self.audioPopover close];
+        return;
+    }
+
+    [self closePopovers];
+
+    HBAudioPopoverViewController *controller = [[HBAudioPopoverViewController alloc] init];
+    controller.audio = self.job.audio;
+
+    __weak typeof(self) weakSelf = self;
+    controller.onChange = ^{
+        [weakSelf audioSettingsDidChange];
+    };
+
+    NSPopover *popover = [[NSPopover alloc] init];
+    popover.contentViewController = controller;
+    popover.behavior = NSPopoverBehaviorTransient;
+    popover.delegate = self;
+
+    self.audioPopoverController = controller;
+    self.audioPopover = popover;
+
+    [popover showRelativeToRect:sender.bounds ofView:sender preferredEdge:NSRectEdgeMinY];
+}
+
+- (IBAction)showSubtitlesPopover:(NSButton *)sender
+{
+    if (self.job == nil)
+    {
+        return;
+    }
+
+    if (self.subtitlesPopover.shown)
+    {
+        [self.subtitlesPopover close];
+        return;
+    }
+
+    [self closePopovers];
+
+    HBSubtitlesPopoverViewController *controller = [[HBSubtitlesPopoverViewController alloc] init];
+    controller.subtitles = self.job.subtitles;
+
+    __weak typeof(self) weakSelf = self;
+    controller.onChange = ^{
+        [weakSelf subtitlesSettingsDidChange];
+    };
+
+    NSPopover *popover = [[NSPopover alloc] init];
+    popover.contentViewController = controller;
+    popover.behavior = NSPopoverBehaviorTransient;
+    popover.delegate = self;
+
+    self.subtitlesPopoverController = controller;
+    self.subtitlesPopover = popover;
+
+    [popover showRelativeToRect:sender.bounds ofView:sender preferredEdge:NSRectEdgeMinY];
+}
+
+- (void)audioSettingsDidChange
+{
+    [self updateAudioSummary];
+    [self scheduleSizeEstimate];
+}
+
+- (void)subtitlesSettingsDidChange
+{
+    [self updateSubtitlesSummary];
+    [self scheduleSizeEstimate];
+}
+
+- (void)popoverDidClose:(NSNotification *)notification
+{
+    if (notification.object == self.audioPopover)
+    {
+        self.audioPopover = nil;
+        self.audioPopoverController = nil;
+    }
+    else if (notification.object == self.subtitlesPopover)
+    {
+        self.subtitlesPopover = nil;
+        self.subtitlesPopoverController = nil;
+    }
 }
 
 @end

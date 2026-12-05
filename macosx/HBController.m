@@ -322,7 +322,7 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
     ]];
 
     CGFloat totalWidth = MIN(MAX(oldFrame.size.width, 1225), 1600);
-    CGFloat totalHeight = MIN(MAX(oldFrame.size.height, 600), 640);
+    CGFloat totalHeight = MIN(MAX(oldFrame.size.height, 640), 1000);
 
     NSSplitView *splitView = [[NSSplitView alloc] initWithFrame:NSMakeRect(0, 0, totalWidth, oldFrame.size.height)];
     splitView.vertical = YES;
@@ -337,7 +337,7 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 
     self.window.contentView = splitView;
     [self.window setContentSize:NSMakeSize(totalWidth, totalHeight)];
-    [self.window setContentMinSize:NSMakeSize(1100, 600)];
+    [self.window setContentMinSize:NSMakeSize(1100, 640)];
     [splitView setPosition:totalWidth - sidebarWidth ofDividerAtIndex:0];
 
     dispatch_async(dispatch_get_main_queue(), ^{

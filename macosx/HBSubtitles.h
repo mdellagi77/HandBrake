@@ -17,6 +17,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface HBSubtitles : NSObject <NSSecureCoding, NSCopying, HBSecurityScope>
 
 - (void)addAllTracks;
+- (nullable HBSubtitlesTrack *)addTrackForSourceTrackAtIndex:(NSUInteger)sourceIndex;
 - (void)removeAll;
 - (void)reloadDefaults;
 

@@ -23,6 +23,7 @@ extern NSString *HBAudioEncoderChangedNotification;
 @property (nonatomic, readwrite) HBAudioDefaults *defaults;
 
 - (void)addAllTracks;
+- (nullable HBAudioTrack *)addTrackForSourceTrackAtIndex:(NSUInteger)sourceIndex;
 - (void)removeAll;
 - (void)reloadDefaults;
 
