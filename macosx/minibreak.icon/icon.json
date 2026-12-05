@@ -1,0 +1,50 @@
+{
+  "fill-specializations" : [
+    {
+      "value" : "none"
+    },
+    {
+      "appearance" : "dark",
+      "value" : "none"
+    },
+    {
+      "appearance" : "tinted",
+      "value" : "none"
+    }
+  ],
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "hidden" : false,
+          "image-name" : "minibrake.png",
+          "name" : "minibrake",
+          "position-specializations" : [
+            {
+              "value" : {
+                "scale" : 1,
+                "translation-in-points" : [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "idiom" : "square",
+              "value" : {
+                "scale" : 1,
+                "translation-in-points" : [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : "shared"
+  }
+}
