@@ -139,16 +139,6 @@
                                                 <binding destination="61" name="value" keyPath="values.HBUseSourceFolderDestination" id="rbg-Jo-lKI"/>
                                             </connections>
                                         </button>
-                                        <button verticalHuggingPriority="1000" verticalCompressionResistancePriority="751" translatesAutoresizingMaskIntoConstraints="NO" id="E4E-EU-MQK">
-                                            <rect key="frame" x="0.0" y="0.0" width="219" height="14"/>
-                                            <buttonCell key="cell" type="check" title="Show preview images on summary tab" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="7CY-9s-SGl">
-                                                <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                                <font key="font" metaFont="menu" size="11"/>
-                                            </buttonCell>
-                                            <connections>
-                                                <binding destination="61" name="value" keyPath="values.HBShowSummaryPreview" id="ccs-dU-lqb"/>
-                                            </connections>
-                                        </button>
                                     </subviews>
                                     <constraints>
                                         <constraint firstAttribute="trailing" secondItem="Qrf-by-Sdu" secondAttribute="trailing" id="Tog-5O-1fa"/>

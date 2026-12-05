@@ -8,22 +8,16 @@
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="HBController">
             <connections>
-                <outlet property="audioTab" destination="1475" id="KFs-lZ-jXC"/>
                 <outlet property="bottomConstrain" destination="Unb-Sk-dKC" id="f1i-gz-VIc"/>
-                <outlet property="chaptersTab" destination="1989" id="Qic-V7-Bqk"/>
                 <outlet property="destinationPathControl" destination="PJi-21-hie" id="AwZ-Ws-K0u"/>
-                <outlet property="filtersTab" destination="0UB-bG-kwS" id="8wc-MY-h6a"/>
                 <outlet property="mainTabView" destination="1474" id="LnD-zT-6M5"/>
                 <outlet property="openTitleView" destination="lZQ-gl-3wX" id="Wh6-fB-pWi"/>
-                <outlet property="pictureTab" destination="eij-Sn-QmJ" id="8Ww-MT-bhs"/>
                 <outlet property="presetsPopup" destination="bWH-Lp-mKY" id="vot-gQ-hLV"/>
                 <outlet property="progressField" destination="XL7-L5-bkf" id="DCJ-FQ-VIv"/>
                 <outlet property="scanHorizontalLine" destination="3205" id="9af-9F-Sst"/>
                 <outlet property="scanIndicator" destination="3203" id="dh4-U8-kDp"/>
                 <outlet property="sourceLabel" destination="1539" id="C8K-CB-tqm"/>
                 <outlet property="statusField" destination="1123" id="ujy-WJ-FLy"/>
-                <outlet property="subtitlesTab" destination="5194" id="G40-yx-m4P"/>
-                <outlet property="summaryTab" destination="BA0-eg-2Ka" id="wh5-Js-weO"/>
                 <outlet property="titlePopUp" destination="1541" id="543-h9-MCd"/>
                 <outlet property="videoTab" destination="1477" id="oWL-hy-Yj4"/>
                 <outlet property="window" destination="21" id="qib-ZH-aNm"/>
@@ -41,50 +35,14 @@
                 <rect key="frame" x="0.0" y="0.0" width="885" height="600"/>
                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                 <subviews>
-                    <tabView controlSize="small" translatesAutoresizingMaskIntoConstraints="NO" id="1474">
+                    <tabView controlSize="small" tabViewType="noTabsNoBorder" translatesAutoresizingMaskIntoConstraints="NO" id="1474">
                         <rect key="frame" x="13" y="90" width="859" height="404"/>
                         <constraints>
                             <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="334" id="Jdl-tV-liS"/>
                         </constraints>
                         <tabViewItems>
-                            <tabViewItem label="Summary" identifier="" id="BA0-eg-2Ka">
-                                <view key="view" id="BjX-E2-6tb">
-                                    <rect key="frame" x="10" y="29" width="839" height="362"/>
-                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                </view>
-                            </tabViewItem>
-                            <tabViewItem label="Dimensions" identifier="2" id="eij-Sn-QmJ" userLabel="PictureTab">
-                                <view key="view" id="nvx-9b-6fF">
-                                    <rect key="frame" x="10" y="25" width="839" height="377"/>
-                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                </view>
-                            </tabViewItem>
-                            <tabViewItem label="Filters" identifier="" id="0UB-bG-kwS">
-                                <view key="view" id="JAj-E3-Cq2">
-                                    <rect key="frame" x="10" y="25" width="839" height="377"/>
-                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                </view>
-                            </tabViewItem>
                             <tabViewItem label="Video" identifier="1" id="1477">
                                 <view key="view" id="1478">
-                                    <rect key="frame" x="10" y="25" width="839" height="377"/>
-                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                </view>
-                            </tabViewItem>
-                            <tabViewItem label="Audio" identifier="3" id="1475">
-                                <view key="view" id="1476">
-                                    <rect key="frame" x="10" y="25" width="839" height="377"/>
-                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                </view>
-                            </tabViewItem>
-                            <tabViewItem label="Subtitles" identifier="4" id="5194">
-                                <view key="view" id="5195">
-                                    <rect key="frame" x="10" y="25" width="839" height="377"/>
-                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                </view>
-                            </tabViewItem>
-                            <tabViewItem label="Chapters" identifier="5" id="1989">
-                                <view key="view" id="1990">
                                     <rect key="frame" x="10" y="25" width="839" height="377"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 </view>

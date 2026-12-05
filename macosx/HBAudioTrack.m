@@ -5,7 +5,6 @@
  It may be used under the terms of the GNU General Public License. */
 
 #import "HBAudioTrack.h"
-#import "HBAudioController.h"
 #import "HBJob.h"
 #import "HBCodingUtilities.h"
 #import "HBTitle.h"

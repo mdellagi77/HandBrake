@@ -6,35 +6,12 @@ uninstall: macosx.uninstall
 clean: macosx.clean
 xclean: macosx.xclean
 
-########################################
-# sync with ../test/module.rules       #
-########################################
-test.install-strip: | $(dir $(TEST.install.exe))
-	$(CP.exe) $(TEST.exe) $(TEST.install.exe)
-	$(STRIP.exe) $(TEST.install.exe)
-
-test.install: | $(dir $(TEST.install.exe))
-	$(CP.exe) $(TEST.exe) $(TEST.install.exe)
-
-test.uninstall:
-	$(RM.exe) -f $(TEST.install.exe)
-
-test.clean:
-	$(RM.exe) -f $(TEST.out)
-
-test.xclean: test.clean
-########################################
-
 macosx.build: $(MACOSX.m4.out)
 macosx.build: $(MACOSX.osl.filelist)
-
-macosx.install: test.install
-macosx.uninstall: test.uninstall
 
 macosx.clean:
 	$(RM.exe) -rf $(MACOSX.xroot/)HandBrake/
 	$(RM.exe) -rf $(MACOSX.xroot/)HandBrake.app
-	$(RM.exe) -f $(MACOSX.xroot/)HandBrakeCLI
 	$(RM.exe) -f $(MACOSX.xroot/)hbsign.log
 	$(RM.exe) -f $(MACOSX.xroot/)hbnotarize.log
 	$(RM.exe) -f $(MACOSX.m4.out)

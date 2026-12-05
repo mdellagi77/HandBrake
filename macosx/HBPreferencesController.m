@@ -9,7 +9,6 @@
 @import HandBrakeKit.HBRange;
 
 NSString * const HBShowOpenPanelAtLaunch              = @"HBShowOpenPanelAtLaunch";
-NSString * const HBShowSummaryPreview                 = @"HBShowSummaryPreview";
 NSString * const HBKeepPresetEdits               = @"HBKeepPresetEdits";
 NSString * const HBUseSourceFolderDestination    = @"HBUseSourceFolderDestination";
 NSString * const HBDefaultRangeType              = @"HBDefaultRangeType";
@@ -205,7 +204,6 @@ static BOOL _hardwareDecoderSupported = NO;
 
     [defaults registerDefaults:@{
         HBShowOpenPanelAtLaunch:            @YES,
-        HBShowSummaryPreview:               @YES,
         HBKeepPresetEdits:                  @YES,
         HBDefaultRangeType:                 @(HBRangeTypeChapters),
         HBDefaultMpegExtension:             @".mp4",

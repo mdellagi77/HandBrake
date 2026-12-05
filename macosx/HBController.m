@@ -18,13 +18,7 @@
 
 #import "HBPresetsMenuBuilder.h"
 
-#import "HBSummaryViewController.h"
-#import "HBPictureViewController.h"
-#import "HBFiltersViewController.h"
 #import "HBVideoController.h"
-#import "HBAudioController.h"
-#import "HBSubtitlesController.h"
-#import "HBChapterTitlesController.h"
 
 #import "HBPreviewController.h"
 #import "HBPreviewGenerator.h"
@@ -72,22 +66,10 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 
 #pragma mark - Controllers
 
-@property (nonatomic, readonly, strong) HBSummaryViewController *summaryController;
-@property (nonatomic, readonly, strong) HBPictureViewController *pictureViewController;
-@property (nonatomic, readonly, strong) HBFiltersViewController *filtersViewController;
 @property (nonatomic, readonly, strong) HBVideoController *videoController;
-@property (nonatomic, readonly, strong) HBAudioController *audioController;
-@property (nonatomic, readonly, strong) HBSubtitlesController *subtitlesViewController;
-@property (nonatomic, readonly, strong) HBChapterTitlesController *chapterTitlesController;
 
 @property (nonatomic, strong) IBOutlet NSTabView *mainTabView;
-@property (nonatomic, strong) IBOutlet NSTabViewItem *summaryTab;
-@property (nonatomic, strong) IBOutlet NSTabViewItem *pictureTab;
-@property (nonatomic, strong) IBOutlet NSTabViewItem *filtersTab;
 @property (nonatomic, strong) IBOutlet NSTabViewItem *videoTab;
-@property (nonatomic, strong) IBOutlet NSTabViewItem *audioTab;
-@property (nonatomic, strong) IBOutlet NSTabViewItem *subtitlesTab;
-@property (nonatomic, strong) IBOutlet NSTabViewItem *chaptersTab;
 
 @property (nonatomic, readonly, strong) HBPreviewController *previewController;
 @property (nonatomic, strong) HBTitleSelectionController *titlesSelectionController;
@@ -231,27 +213,9 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 
     [self.presetView view];
 
-    // Setup the view controllers
-    _summaryController = [[HBSummaryViewController alloc] init];
-    self.summaryTab.view = self.summaryController.view;
-
-    _pictureViewController = [[HBPictureViewController alloc] init];
-    self.pictureTab.view = self.pictureViewController.view;
-
-    _filtersViewController = [[HBFiltersViewController alloc] init];
-    self.filtersTab.view = self.filtersViewController.view;
-
+    // Setup the video view controller
     _videoController = [[HBVideoController alloc] init];
     self.videoTab.view = self.videoController.view;
-
-    _audioController = [[HBAudioController alloc] init];
-    self.audioTab.view = self.audioController.view;
-
-    _subtitlesViewController = [[HBSubtitlesController alloc] init];
-    self.subtitlesTab.view = self.subtitlesViewController.view;
-
-    _chapterTitlesController = [[HBChapterTitlesController alloc] init];
-    self.chaptersTab.view = self.chapterTitlesController.view;
 
     // Add the observers
     [self.core addObserver:self forKeyPath:@"state"
@@ -331,9 +295,13 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
         NSArray<NSURL *> *subtitlesFileURLs = [HBUtilities extractURLs:fileURLs withExtension:HBUtilities.supportedExtensions];
         if (subtitlesFileURLs.count == fileURLs.count && self.job)
         {
-            [self.subtitlesViewController addTracksFromExternalFiles:fileURLs];
-            NSUInteger index = [self.mainTabView indexOfTabViewItem:self.subtitlesTab];
-            [self.mainTabView selectTabViewItemAtIndex:index];
+            NSMutableArray<HBSecurityAccessToken *> *tokens = [self.fileTokens mutableCopy] ?: [NSMutableArray array];
+            for (NSURL *fileURL in fileURLs)
+            {
+                [tokens addObject:[HBSecurityAccessToken tokenWithAlreadyAccessedObject:fileURL]];
+                [self.job.subtitles addExternalSourceTrackFromURL:fileURL addImmediately:YES];
+            }
+            self.fileTokens = tokens;
         }
         else
         {
@@ -1031,20 +999,13 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
     [self removeJobObservers];
     _job = job;
 
-    // Set the jobs info to the view controllers
-    self.summaryController.job = job;
-    self.pictureViewController.picture = job.picture;
-    self.filtersViewController.filters = job.filters;
+    // Set the jobs info to the view controller
     self.videoController.video = job.video;
-    self.audioController.audio = job.audio;
-    self.subtitlesViewController.subtitles = job.subtitles;
-    self.chapterTitlesController.job = job;
 
     if (job)
     {
         HBPreviewGenerator *generator = [[HBPreviewGenerator alloc] initWithCore:self.core job:job];
         self.previewController.generator = generator;
-        self.summaryController.generator = generator;
 
         HBTitle *title = job.title;
 
@@ -1070,7 +1031,6 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
     {
         [self.previewController.generator invalidate];
         self.previewController.generator = nil;
-        self.summaryController.generator = nil;
     }
     self.previewController.picture = job.picture;
 
@@ -1536,12 +1496,6 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
 - (IBAction)showPreviewWindow:(id)sender
 {
 	[self.previewController showWindow:sender];
-}
-
-- (IBAction)showTabView:(id)sender
-{
-    NSInteger tag = [sender tag];
-    [self.mainTabView selectTabViewItemAtIndex:tag];
 }
 
 #pragma mark - Presets View Controller Delegate

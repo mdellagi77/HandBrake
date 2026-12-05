@@ -15,7 +15,6 @@ typedef NS_ENUM(NSUInteger, HBDoneAction) {
 };
 
 extern NSString * const HBShowOpenPanelAtLaunch;
-extern NSString * const HBShowSummaryPreview;
 extern NSString * const HBKeepPresetEdits;
 extern NSString * const HBUseSourceFolderDestination;
 extern NSString * const HBDefaultRangeType;
