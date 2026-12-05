@@ -172,10 +172,10 @@ static NSView *HBSpacer(void)
     [mainStack addArrangedSubview:timelineCard];
 
     [NSLayoutConstraint activateConstraints:@[
-        [mainStack.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:16],
-        [mainStack.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-16],
-        [mainStack.topAnchor constraintEqualToAnchor:view.topAnchor constant:16],
-        [mainStack.bottomAnchor constraintEqualToAnchor:view.bottomAnchor constant:-16],
+        [mainStack.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:0],
+        [mainStack.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:0],
+        [mainStack.topAnchor constraintEqualToAnchor:view.topAnchor constant:0],
+        [mainStack.bottomAnchor constraintEqualToAnchor:view.bottomAnchor constant:0],
         [videoCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
         [previewCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
         [timelineCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
