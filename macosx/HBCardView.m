@@ -6,15 +6,6 @@
 
 #import "HBCardView.h"
 
-static NSColor *HBSeparatorColor(void)
-{
-    if (@available(macOS 10.14, *))
-    {
-        return NSColor.separatorColor;
-    }
-    return [NSColor colorWithWhite:0.5 alpha:0.25];
-}
-
 @implementation HBCardView
 
 - (instancetype)initWithFrame:(NSRect)frameRect
@@ -42,7 +33,7 @@ static NSColor *HBSeparatorColor(void)
     self.wantsLayer = YES;
     _cornerRadius = 12;
     _cardBackgroundColor = NSColor.controlBackgroundColor;
-    _cardBorderColor = [HBSeparatorColor() colorWithAlphaComponent:0.55];
+    _cardBorderColor = [NSColor colorWithWhite:0.0 alpha:0.35];
     _cardBorderWidth = 1;
     _showsShadow = YES;
     self.layer.masksToBounds = NO;

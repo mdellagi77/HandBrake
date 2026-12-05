@@ -119,7 +119,7 @@ NSColor *HBQualityColorForFraction(double fraction)
     {
         [HBQualityColorForFraction(fraction) setFill];
         [knob fill];
-        [NSColor.whiteColor setStroke];
+        [[NSColor colorWithWhite:0.0 alpha:0.55] setStroke];
         [knob setLineWidth:2];
         [knob stroke];
     }
