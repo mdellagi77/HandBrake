@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="macosx/minibreak.icon/Assets/minibrake.png" alt="minibreak app icon" width="128" height="128">
+</p>
+
 # minibreak
 
 **minibreak** is a minimal, macOS-only video transcoder built on [HandBrake](https://handbrake.fr).
