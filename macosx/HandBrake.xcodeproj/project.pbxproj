@@ -279,6 +279,7 @@
 		A9F5AD6A30BD9C8500C6DD4B /* BuildFile in Resources */ = {isa = PBXBuildFile; };
 		A9F7102619A475EC00F61301 /* HBDockTile.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F7102519A475EC00F61301 /* HBDockTile.m */; };
 		C063E7F2ED5F9CBF5222AEE8 /* minibreak.icns in Resources */ = {isa = PBXBuildFile; fileRef = B4D6CD2A3C17EADC47669888 /* minibreak.icns */; };
+		C51AB462EF2ABABA12EDB2E1 /* HBMorePopoverViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = F68CD01A8E42B3487850DA61 /* HBMorePopoverViewController.m */; };
 		D0DC8F69233159C700C12A24 /* libdav1d.a in Frameworks */ = {isa = PBXBuildFile; fileRef = D0DC8F672331573500C12A24 /* libdav1d.a */; };
 		D3DE8068397234C85759B2A7 /* minibreak.icon in Resources */ = {isa = PBXBuildFile; fileRef = 13D813D6ED0694AC8F19C68C /* minibreak.icon */; };
 		D86C9DD51C6D372500F06F1B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D86C9DD41C6D372500F06F1B /* Assets.xcassets */; };
@@ -1026,6 +1027,8 @@
 		D0FD1F902CF1D5A1005DED39 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/HBTitleSelectionRange.strings; sourceTree = "<group>"; };
 		D86C9DD41C6D372500F06F1B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E0AD03663142EEEAB3A9C685 /* HBTimelineView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = HBTimelineView.h; sourceTree = "<group>"; };
+		F329333A6424C32253D74683 /* HBMorePopoverViewController.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = HBMorePopoverViewController.h; sourceTree = "<group>"; };
+		F68CD01A8E42B3487850DA61 /* HBMorePopoverViewController.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = HBMorePopoverViewController.m; sourceTree = "<group>"; };
 		FDDF0B3B3C9C344DABE96B04 /* HBTimelineView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = HBTimelineView.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -1195,6 +1198,8 @@
 				277A3FCF14AE848400A835E4 /* xcconfig */,
 				B4D6CD2A3C17EADC47669888 /* minibreak.icns */,
 				13D813D6ED0694AC8F19C68C /* minibreak.icon */,
+				F329333A6424C32253D74683 /* HBMorePopoverViewController.h */,
+				F68CD01A8E42B3487850DA61 /* HBMorePopoverViewController.m */,
 			);
 			sourceTree = "<group>";
 		};
@@ -2039,7 +2044,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A9F5AD6A30BD9C8500C6DD4B /* BuildFile in Resources */,
 				A97ED7FC22EC5E9300AEF29B /* HBQueueDetailsViewController.xib in Resources */,
 				A9A96B8220CAD2C200A39AFB /* HBPictureHUDController.xib in Resources */,
 				273F218B14ADDDA10021BE6D /* InfoPlist.strings in Resources */,
@@ -2224,6 +2228,7 @@
 				7E4473BFAD02E84C55F587B1 /* HBFramePreviewProvider.m in Sources */,
 				91797E515DAC3A9889280BF9 /* HBAudioPopoverViewController.m in Sources */,
 				F2A7B982E2F52E65F6546521 /* HBSubtitlesPopoverViewController.m in Sources */,
+				C51AB462EF2ABABA12EDB2E1 /* HBMorePopoverViewController.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
