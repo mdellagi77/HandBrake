@@ -1,39 +1,66 @@
-# minibreak [![macOS Build](https://github.com/HandBrake/HandBrake/workflows/macOS%20build/badge.svg)](https://github.com/HandBrake/HandBrake/actions?query=workflow%3A%22macOS+build%22)
+# minibreak
 
-HandBrake is an open-source video transcoder available for macOS, licensed under the [GNU General Public License (GPL) Version 2](LICENSE).
+**minibreak** is a minimal, macOS-only video transcoder built on [HandBrake](https://handbrake.fr).
 
-HandBrake takes videos you already have and makes new ones that work on your mobile phone, tablet, TV media player, game console, computer, or web browser—nearly anything that supports modern video formats.
+It keeps HandBrake's encoding core — libhb, x264, x265, SVT-AV1, FFmpeg and friends — but replaces the full desktop application with a single, focused window. The goal is simple: open a video, pick a codec and quality, optionally adjust audio or subtitles, and encode without digging through presets or tabs.
 
-HandBrake works with most common video files and formats, including ones created by consumer and professional video cameras, mobile devices such as phones and tablets, game and computer screen recordings, and DVD and Blu-ray discs. HandBrake leverages tools such as FFmpeg, x264, and x265, SVT-AV1 to create new MP4, MKV or WebM video files from these *Sources*.
+This is a personal fork and is not affiliated with the HandBrake project.
 
-For information on downloading, building/installing, and using HandBrake, see the official [HandBrake Documentation](https://handbrake.fr/docs).
+## What it does
 
-## Community Support
+- **One-page macOS interface** — source, codec, quality, format, audio, subtitles, trim, preview and queue all in one window.
+- **Source-sized output by default** — no automatic 1080p downscale, no automatic crop, no upscaling. The output keeps the source resolution and aspect ratio.
+- **Codec and quality** — H.264 and H.265, including VideoToolbox hardware encoders where available, with AV1 support where the build enables it. A single quality slider and a live size estimate replace the old encoder settings.
+- **Frame-accurate preview** — a Photos-style In/Out timeline with frame and time readouts.
+- **Queue as a sidebar** — pending, running and completed jobs live in a right-hand pane instead of a separate window.
+- **Format picker** — MP4, MKV, WebM and MOV.
+- **Audio editor** — source track, encoder or passthrough, mixdown, bitrate or quality.
+- **Subtitle editor** — source tracks, burn-in, forced and default flags, plus external subtitle import.
+- **More popover** — Web Optimized (MP4), auto crop black bars, deinterlace (Decomb/Yadif/Bwdif), rotation and horizontal flip.
+- **Automatic naming and destination** — the output name follows the source and container, with a destination picker.
 
-For information on HandBrake's community support channels, please see [Community Support](https://handbrake.fr/docs/en/latest/help/community-support.html).
+## What was removed
 
-Please familiarise yourself with our [code of conduct](https://github.com/HandBrake/HandBrake/blob/master/CODE_OF_CONDUCT.md).
+minibreak deliberately drops most of HandBrake's surface area:
 
-## Contributing
+- GTK, Windows and CLI frontends
+- The preset browser, preset editor and preset sidebar
+- Tabs for Summary, Dimensions, Filters, Audio, Subtitles, Chapters and Video
+- The separate Queue window
+- Chapter-title editing, advanced encoder options and bitrate/multi-pass controls
+- Non-macOS build targets and packaging
 
-We welcome most contributions. While it is our goal to allow everyone to contribute, contributions not meeting the project's goals or standards may be rejected.
+One internal default preset still supplies sensible container, audio and subtitle defaults.
 
-Please read our [guide to contributing](https://handbrake.fr/docs/en/latest/contributing/contribute.html). This will provide you with all the information you need to start contributing to the project. 
+## Building
 
-## Translations
+You need the usual HandBrake macOS build dependencies and Xcode command-line tools.
 
-We are now accepting translations via  [Transifex](https://explore.transifex.com/HandBrakeProject/) 
+```sh
+./configure
+cd build
+make -j"$(sysctl -n hw.ncpu)"
+```
 
-Please read our [Translations Guide](https://github.com/HandBrake/HandBrake/blob/master/TRANSLATION.markdown) and follow the instructions if you are interested in joining the translation effort.
+The app is built at:
 
+```text
+build/xroot/minibreak.app
+```
 
-## Additional Information
+To produce a disk image:
 
-[Application / Project Information](https://github.com/HandBrake/HandBrake/wiki/Application-Information)  
-[Authors](AUTHORS.markdown)  
-[License](LICENSE)  
-[News](NEWS.markdown)  
+```sh
+cd build
+make pkg.create
+```
 
-## Special Thanks
+## Relationship to HandBrake
 
-To all those who have contributed! [Thanks](THANKS.markdown)
+minibreak is a fork of [HandBrake](https://github.com/HandBrake/HandBrake), licensed under the [GNU General Public License Version 2](LICENSE). The encoding engine and much of the macOS code come from HandBrake and its contributors.
+
+## Special thanks
+
+To the HandBrake team and to the projects it builds on, including FFmpeg, x264, x265, SVT-AV1, libdav1d and many others.
+
+App icon artwork: `minibrake.png`.
