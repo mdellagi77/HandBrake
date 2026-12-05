@@ -38,7 +38,10 @@
 		273F20BA14ADBE670021BE6D /* HBCroppingController.m in Sources */ = {isa = PBXBuildFile; fileRef = 273F20AA14ADBE670021BE6D /* HBCroppingController.m */; };
 		273F218B14ADDDA10021BE6D /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 273F217C14ADDDA10021BE6D /* InfoPlist.strings */; };
 		3490BCB41614CF8D002A5AD7 /* HandBrake.icns in Resources */ = {isa = PBXBuildFile; fileRef = 3490BCB31614CF8D002A5AD7 /* HandBrake.icns */; };
+		466840B6F3FF50865F55F596 /* HBCardView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2CA0FEFBA0132928E82245C8 /* HBCardView.m */; };
+		5EBBA3AEB5A4012C443F6BD2 /* HBModernSlider.m in Sources */ = {isa = PBXBuildFile; fileRef = 5B18833B3E8D348A9BB16008 /* HBModernSlider.m */; };
 		7E1D052DEAFCDC954A37D964 /* HBEncodeSizeEstimator.m in Sources */ = {isa = PBXBuildFile; fileRef = 413E765F613509F0073A8400 /* HBEncodeSizeEstimator.m */; };
+		7E4473BFAD02E84C55F587B1 /* HBFramePreviewProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = 4913D9733742C623CA150A8F /* HBFramePreviewProvider.m */; };
 		A900E6BD1D7B1B5A00CB6C0A /* libopus.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A900E6BC1D7B1B4800CB6C0A /* libopus.a */; };
 		A90273D42FB879F3003D5DE1 /* HBFilter+UIAdditions.m in Sources */ = {isa = PBXBuildFile; fileRef = A90273D32FB879F3003D5DE1 /* HBFilter+UIAdditions.m */; };
 		A90273D52FB879F3003D5DE1 /* HBFilter+UIAdditions.h in Headers */ = {isa = PBXBuildFile; fileRef = A90273D22FB879F3003D5DE1 /* HBFilter+UIAdditions.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -296,6 +299,7 @@
 		A9F7102619A475EC00F61301 /* HBDockTile.m in Sources */ = {isa = PBXBuildFile; fileRef = A9F7102519A475EC00F61301 /* HBDockTile.m */; };
 		D0DC8F69233159C700C12A24 /* libdav1d.a in Frameworks */ = {isa = PBXBuildFile; fileRef = D0DC8F672331573500C12A24 /* libdav1d.a */; };
 		D86C9DD51C6D372500F06F1B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D86C9DD41C6D372500F06F1B /* Assets.xcassets */; };
+		E1408D94B85AFFF2EBD8ADB3 /* HBTimelineView.m in Sources */ = {isa = PBXBuildFile; fileRef = FDDF0B3B3C9C344DABE96B04 /* HBTimelineView.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -422,6 +426,7 @@
 
 /* Begin PBXFileReference section */
 		0772895FEF102C0AC02CA186 /* HBEncodeSizeEstimator.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = HBEncodeSizeEstimator.h; sourceTree = "<group>"; };
+		0C694D3031C56F9124526C72 /* HBFramePreviewProvider.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = HBFramePreviewProvider.h; sourceTree = "<group>"; };
 		1C0695AB20BD193D001543DA /* libswresample.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libswresample.a; path = external/contrib/lib/libswresample.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C15C82B1CD7722500368223 /* libharfbuzz.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libharfbuzz.a; path = external/contrib/lib/libharfbuzz.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C280BF320BD58DD00D5ECC2 /* libspeex.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libspeex.a; path = external/contrib/lib/libspeex.a; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -475,10 +480,15 @@
 		27D6C73D14B102DA00B785E4 /* libvorbis.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libvorbis.a; path = external/contrib/lib/libvorbis.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		27D6C73E14B102DA00B785E4 /* libvorbisenc.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libvorbisenc.a; path = external/contrib/lib/libvorbisenc.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		27D6C73F14B102DA00B785E4 /* libx264.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libx264.a; path = external/contrib/lib/libx264.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		2CA0FEFBA0132928E82245C8 /* HBCardView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = HBCardView.m; sourceTree = "<group>"; };
 		3490BCB31614CF8D002A5AD7 /* HandBrake.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = HandBrake.icns; sourceTree = "<group>"; };
 		413E765F613509F0073A8400 /* HBEncodeSizeEstimator.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = HBEncodeSizeEstimator.m; sourceTree = "<group>"; };
 		46AB433315F98A2B009C0961 /* HBDockTextField.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HBDockTextField.h; sourceTree = "<group>"; };
 		46AB433415F98A2B009C0961 /* HBDockTextField.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HBDockTextField.m; sourceTree = "<group>"; };
+		48130D769C2AB8FEA10EAB73 /* HBModernSlider.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = HBModernSlider.h; sourceTree = "<group>"; };
+		4913D9733742C623CA150A8F /* HBFramePreviewProvider.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = HBFramePreviewProvider.m; sourceTree = "<group>"; };
+		5B18833B3E8D348A9BB16008 /* HBModernSlider.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = HBModernSlider.m; sourceTree = "<group>"; };
+		663D6F02C914997BEFEF8A4F /* HBCardView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = HBCardView.h; sourceTree = "<group>"; };
 		A900E6BC1D7B1B4800CB6C0A /* libopus.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libopus.a; path = external/contrib/lib/libopus.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		A90273D22FB879F3003D5DE1 /* HBFilter+UIAdditions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "HBFilter+UIAdditions.h"; sourceTree = "<group>"; };
 		A90273D32FB879F3003D5DE1 /* HBFilter+UIAdditions.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "HBFilter+UIAdditions.m"; sourceTree = "<group>"; };
@@ -1140,6 +1150,8 @@
 		D0F456562CF1D5980006BEB9 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/HBTitleSelectionRange.strings; sourceTree = "<group>"; };
 		D0FD1F902CF1D5A1005DED39 /* ja_JP */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja_JP; path = ja_JP.lproj/HBTitleSelectionRange.strings; sourceTree = "<group>"; };
 		D86C9DD41C6D372500F06F1B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E0AD03663142EEEAB3A9C685 /* HBTimelineView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = HBTimelineView.h; sourceTree = "<group>"; };
+		FDDF0B3B3C9C344DABE96B04 /* HBTimelineView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = HBTimelineView.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1807,6 +1819,14 @@
 				A98C29C31977B10600AF5DED /* HBLanguagesSelection.m */,
 				0772895FEF102C0AC02CA186 /* HBEncodeSizeEstimator.h */,
 				413E765F613509F0073A8400 /* HBEncodeSizeEstimator.m */,
+				663D6F02C914997BEFEF8A4F /* HBCardView.h */,
+				2CA0FEFBA0132928E82245C8 /* HBCardView.m */,
+				48130D769C2AB8FEA10EAB73 /* HBModernSlider.h */,
+				5B18833B3E8D348A9BB16008 /* HBModernSlider.m */,
+				E0AD03663142EEEAB3A9C685 /* HBTimelineView.h */,
+				FDDF0B3B3C9C344DABE96B04 /* HBTimelineView.m */,
+				0C694D3031C56F9124526C72 /* HBFramePreviewProvider.h */,
+				4913D9733742C623CA150A8F /* HBFramePreviewProvider.m */,
 			);
 			name = "View Controllers";
 			sourceTree = "<group>";
@@ -2366,6 +2386,10 @@
 				A9CF25F71990D6820023F727 /* HBPresetsViewController.m in Sources */,
 				A9A5F7D5243DD90100C82EC8 /* HBQueueWorker.m in Sources */,
 				7E1D052DEAFCDC954A37D964 /* HBEncodeSizeEstimator.m in Sources */,
+				466840B6F3FF50865F55F596 /* HBCardView.m in Sources */,
+				5EBBA3AEB5A4012C443F6BD2 /* HBModernSlider.m in Sources */,
+				E1408D94B85AFFF2EBD8ADB3 /* HBTimelineView.m in Sources */,
+				7E4473BFAD02E84C55F587B1 /* HBFramePreviewProvider.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

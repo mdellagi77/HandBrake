@@ -461,6 +461,15 @@ fail:
     return (int)ceil(frames);
 }
 
+- (double)fps
+{
+    if (self.hb_title->vrate.den <= 0)
+    {
+        return 0;
+    }
+    return self.hb_title->vrate.num / (double)self.hb_title->vrate.den;
+}
+
 - (NSString *)timeCode
 {
     return [NSString stringWithFormat:@"%02d:%02d:%02d",

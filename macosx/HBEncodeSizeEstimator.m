@@ -135,45 +135,45 @@ static const NSTimeInterval HBSizeEstimateSampleDuration = 4.0;
     [self.core encodeJob:sampleJob
          progressHandler:^(HBState state, HBProgress progress, NSString *info) {}
        completionHandler:^(HBCoreResult result) {
-           __strong typeof(self) self = weakSelf;
-           if (self == nil)
+           __strong typeof(weakSelf) strongSelf = weakSelf;
+           if (strongSelf == nil)
            {
                return;
            }
 
-           if (self.generation != generation)
+           if (strongSelf.generation != generation)
            {
                [NSFileManager.defaultManager removeItemAtURL:sampleURL error:NULL];
                return;
            }
 
-           self.core = nil;
+           strongSelf.core = nil;
 
            if (result.code != HBCoreResultCodeDone)
            {
-               [self cleanupSample];
-               [self finishWithBytes:0 error:[NSError errorWithDomain:@"HBEncodeSizeEstimatorError"
+               [strongSelf cleanupSample];
+               [strongSelf finishWithBytes:0 error:[NSError errorWithDomain:@"HBEncodeSizeEstimatorError"
                                                                  code:4
                                                              userInfo:@{NSLocalizedDescriptionKey: @"The size estimate sample could not be encoded."}]];
                return;
            }
 
            NSError *error = nil;
-           NSDictionary<NSFileAttributeKey, id> *attributes = [NSFileManager.defaultManager attributesOfItemAtPath:self.sampleURL.path error:&error];
+           NSDictionary<NSFileAttributeKey, id> *attributes = [NSFileManager.defaultManager attributesOfItemAtPath:strongSelf.sampleURL.path error:&error];
            unsigned long long sampleBytes = [attributes[NSFileSize] unsignedLongLongValue];
 
-           [self cleanupSample];
+           [strongSelf cleanupSample];
 
            if (sampleBytes == 0 || sampleSeconds <= 0)
            {
-               [self finishWithBytes:0 error:error ?: [NSError errorWithDomain:@"HBEncodeSizeEstimatorError"
+               [strongSelf finishWithBytes:0 error:error ?: [NSError errorWithDomain:@"HBEncodeSizeEstimatorError"
                                                                            code:5
                                                                        userInfo:@{NSLocalizedDescriptionKey: @"The size estimate sample is empty."}]];
                return;
            }
 
            unsigned long long estimate = (unsigned long long)(sampleBytes * (targetSeconds / sampleSeconds));
-           [self finishWithBytes:estimate error:nil];
+           [strongSelf finishWithBytes:estimate error:nil];
        }];
 }
 

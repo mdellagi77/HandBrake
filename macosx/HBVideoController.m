@@ -4,31 +4,41 @@
  Homepage: <http://handbrake.fr/>.
  It may be used under the terms of the GNU General Public License. */
 
+#import <math.h>
 #import "HBVideoController.h"
 
 #import "HBEncodeSizeEstimator.h"
+#import "HBFramePreviewProvider.h"
+#import "HBCardView.h"
+#import "HBModernSlider.h"
 #import "HBPreviewGenerator.h"
-#import "HBPreviewViewController.h"
+#import "HBPreviewView.h"
+#import "HBTimelineView.h"
 #import "HBPreferencesKeys.h"
 
 @import HandBrakeKit;
 
 static void *HBVideoControllerContext = &HBVideoControllerContext;
-static void *HBVideoControllerRangeContext = &HBVideoControllerRangeContext;
-static void *HBVideoControllerPreviewContext = &HBVideoControllerPreviewContext;
 
-static NSString *HBTimeString(NSTimeInterval time)
+static NSString *HBTimeStringFromSeconds(NSTimeInterval time)
 {
     int total = MAX(0, (int)round(time));
     return [NSString stringWithFormat:@"%02d:%02d:%02d", total / 3600, (total / 60) % 60, total % 60];
 }
 
-static NSTextField *HBLabel(NSString *title)
+static NSTextField *HBLabel(NSString *title, CGFloat size, NSFontWeight weight)
 {
     NSTextField *label = [NSTextField labelWithString:title];
-    label.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+    label.font = [NSFont systemFontOfSize:size weight:weight];
     label.controlSize = NSControlSizeSmall;
     [label setContentHuggingPriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
+    return label;
+}
+
+static NSTextField *HBNumberLabel(NSString *title)
+{
+    NSTextField *label = HBLabel(title, NSFont.smallSystemFontSize, NSFontWeightRegular);
+    label.font = [NSFont monospacedDigitSystemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightRegular];
     return label;
 }
 
@@ -40,23 +50,30 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     return button;
 }
 
-@interface HBVideoController ()
+@interface HBVideoController () <HBTimelineViewDelegate, NSTextFieldDelegate>
 
 @property (nonatomic, strong) NSPopUpButton *encoderPopUp;
-@property (nonatomic, strong) NSSlider *qualitySlider;
+@property (nonatomic, strong) HBModernSlider *qualitySlider;
 @property (nonatomic, strong) NSTextField *qualityValueLabel;
 @property (nonatomic, strong) NSTextField *sizeEstimateLabel;
 
-@property (nonatomic, strong) HBPreviewViewController *previewViewController;
-@property (nonatomic, strong) NSSlider *previewPositionSlider;
+@property (nonatomic, strong) HBPreviewView *previewView;
 @property (nonatomic, strong) NSTextField *previewTimeLabel;
 
+@property (nonatomic, strong) HBTimelineView *timelineView;
+@property (nonatomic, strong) NSTextField *inField;
+@property (nonatomic, strong) NSTextField *outField;
+@property (nonatomic, strong) NSTextField *inTimeLabel;
+@property (nonatomic, strong) NSTextField *outTimeLabel;
 @property (nonatomic, strong) NSTextField *rangeDurationLabel;
+
 @property (nonatomic, strong) NSButton *setInButton;
 @property (nonatomic, strong) NSButton *setOutButton;
-@property (nonatomic, strong) NSButton *fullVideoButton;
+@property (nonatomic, strong) NSButton *resetButton;
 
+@property (nonatomic, strong, nullable) HBFramePreviewProvider *previewProvider;
 @property (nonatomic, strong, nullable) HBEncodeSizeEstimator *sizeEstimator;
+@property (nonatomic) NSInteger pendingPreviewFrame;
 
 @end
 
@@ -67,8 +84,6 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     self = [super initWithNibName:nil bundle:nil];
     if (self)
     {
-        _previewViewController = [[HBPreviewViewController alloc] init];
-
         // Observe the x264 slider granularity, to update the slider when the pref is changed.
         [[NSUserDefaultsController sharedUserDefaultsController] addObserver:self
                                                                   forKeyPath:@"values.HBx264CqSliderFractional"
@@ -79,25 +94,9 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
         [self addObserver:self forKeyPath:@"video.encoder" options:NSKeyValueObservingOptionInitial context:HBVideoControllerContext];
         [self addObserver:self forKeyPath:@"video.quality" options:NSKeyValueObservingOptionInitial context:HBVideoControllerContext];
 
-        // Keep the preview slider in sync when the preview is changed with the mouse wheel or the HUD.
-        [self.previewViewController addObserver:self
-                                     forKeyPath:@"selectedIndex"
-                                        options:NSKeyValueObservingOptionNew
-                                        context:HBVideoControllerPreviewContext];
-
         [NSNotificationCenter.defaultCenter addObserver:self
                                                selector:@selector(rangeDidChange:)
                                                    name:HBRangeChangedNotification
-                                                 object:nil];
-
-        [NSNotificationCenter.defaultCenter addObserver:self
-                                               selector:@selector(previewSettingsDidChange:)
-                                                   name:HBPictureChangedNotification
-                                                 object:nil];
-
-        [NSNotificationCenter.defaultCenter addObserver:self
-                                               selector:@selector(previewSettingsDidChange:)
-                                                   name:HBFiltersChangedNotification
                                                  object:nil];
     }
 
@@ -108,112 +107,113 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
 {
     [NSObject cancelPreviousPerformRequestsWithTarget:self];
 
-    [self.previewViewController removeObserver:self forKeyPath:@"selectedIndex" context:HBVideoControllerPreviewContext];
     [self removeObserver:self forKeyPath:@"video.encoder" context:HBVideoControllerContext];
     [self removeObserver:self forKeyPath:@"video.quality" context:HBVideoControllerContext];
     [NSUserDefaultsController.sharedUserDefaultsController removeObserver:self forKeyPath:@"values.HBx264CqSliderFractional" context:HBVideoControllerContext];
     [NSNotificationCenter.defaultCenter removeObserver:self];
 
-    if (self.job)
-    {
-        [self.job.range removeObserver:self forKeyPath:@"type" context:HBVideoControllerRangeContext];
-        [self.job.range removeObserver:self forKeyPath:@"frameStart" context:HBVideoControllerRangeContext];
-        [self.job.range removeObserver:self forKeyPath:@"frameStop" context:HBVideoControllerRangeContext];
-    }
-
+    [self.previewProvider invalidate];
     [self cancelSizeEstimate];
 }
 
 - (void)loadView
 {
-    NSView *view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 839, 377)];
+    NSView *view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 839, 404)];
     view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
 
+    NSStackView *mainStack = [[NSStackView alloc] init];
+    mainStack.orientation = NSUserInterfaceLayoutOrientationVertical;
+    mainStack.alignment = NSLayoutAttributeLeading;
+    mainStack.spacing = 8;
+    mainStack.translatesAutoresizingMaskIntoConstraints = NO;
+    [view addSubview:mainStack];
+
+    HBCardView *videoCard = [self buildVideoCard];
+    HBCardView *previewCard = [self buildPreviewCard];
+    HBCardView *timelineCard = [self buildTimelineCard];
+
+    [mainStack addArrangedSubview:videoCard];
+    [mainStack addArrangedSubview:previewCard];
+    [mainStack addArrangedSubview:timelineCard];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [mainStack.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:16],
+        [mainStack.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-16],
+        [mainStack.topAnchor constraintEqualToAnchor:view.topAnchor constant:16],
+        [mainStack.bottomAnchor constraintLessThanOrEqualToAnchor:view.bottomAnchor constant:-16],
+        [videoCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
+        [previewCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
+        [timelineCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
+        [videoCard.heightAnchor constraintEqualToConstant:124],
+        [previewCard.heightAnchor constraintEqualToConstant:126],
+        [timelineCard.heightAnchor constraintEqualToConstant:106],
+        [self.encoderPopUp.widthAnchor constraintGreaterThanOrEqualToConstant:260],
+        [self.qualitySlider.widthAnchor constraintGreaterThanOrEqualToConstant:300],
+        [self.qualityValueLabel.widthAnchor constraintGreaterThanOrEqualToConstant:62],
+        [self.timelineView.heightAnchor constraintEqualToConstant:56],
+    ]];
+
+    self.view = view;
+    self.previewView.image = [NSImage imageNamed:@"ColorBars"];
+
+    [self setupQualitySlider];
+    [self updateQualityValueLabel];
+    [self updateRangeControls];
+    [self updateTimelineFromRange];
+    [self updatePreviewTimeLabel];
+}
+
+#pragma mark - UI construction
+
+- (HBCardView *)buildVideoCard
+{
+    HBCardView *card = [[HBCardView alloc] initWithFrame:NSZeroRect];
+    card.cornerRadius = 12;
+
+    NSTextField *title = HBLabel(NSLocalizedString(@"ENCODE", @"Video card title"), 10, NSFontWeightSemibold);
+    title.textColor = NSColor.secondaryLabelColor;
+
     self.encoderPopUp = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
-    self.encoderPopUp.controlSize = NSControlSizeSmall;
+    self.encoderPopUp.controlSize = NSControlSizeRegular;
+    self.encoderPopUp.font = [NSFont systemFontOfSize:13 weight:NSFontWeightMedium];
     [self.encoderPopUp setContentHuggingPriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
 
-    NSStackView *encoderRow = [NSStackView stackViewWithViews:@[HBLabel(NSLocalizedString(@"Video Encoder:", @"Video -> Encoder label")), self.encoderPopUp]];
+    NSStackView *encoderRow = [NSStackView stackViewWithViews:@[HBLabel(NSLocalizedString(@"Codec", @"Video -> Codec label"), 12, NSFontWeightMedium), self.encoderPopUp]];
     encoderRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     encoderRow.alignment = NSLayoutAttributeCenterY;
-    encoderRow.spacing = 8;
+    encoderRow.spacing = 10;
 
-    self.qualitySlider = [[NSSlider alloc] initWithFrame:NSZeroRect];
+    self.qualitySlider = [[HBModernSlider alloc] initWithFrame:NSZeroRect];
     self.qualitySlider.controlSize = NSControlSizeSmall;
     self.qualitySlider.continuous = YES;
     [self.qualitySlider setContentHuggingPriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
     self.qualitySlider.accessibilityLabel = NSLocalizedString(@"Quality", @"Video -> Quality slider");
 
-    self.qualityValueLabel = HBLabel(@"");
-    self.qualityValueLabel.font = [NSFont monospacedDigitSystemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightRegular];
+    self.qualityValueLabel = HBNumberLabel(@"");
+    self.qualityValueLabel.font = [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightSemibold];
 
-    NSStackView *qualityRow = [NSStackView stackViewWithViews:@[HBLabel(NSLocalizedString(@"Quality:", @"Video -> Quality label")), self.qualitySlider, self.qualityValueLabel]];
+    NSStackView *qualityRow = [NSStackView stackViewWithViews:@[HBLabel(NSLocalizedString(@"Quality", @"Video -> Quality label"), 12, NSFontWeightMedium), self.qualitySlider, self.qualityValueLabel]];
     qualityRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     qualityRow.alignment = NSLayoutAttributeCenterY;
-    qualityRow.spacing = 8;
+    qualityRow.spacing = 10;
 
-    self.sizeEstimateLabel = HBLabel(NSLocalizedString(@"Estimated size: —", @"Video -> Estimated size"));
+    self.sizeEstimateLabel = HBLabel(NSLocalizedString(@"Estimated size: —", @"Video -> Estimated size"), NSFont.smallSystemFontSize, NSFontWeightRegular);
     self.sizeEstimateLabel.textColor = NSColor.secondaryLabelColor;
 
-    [self addChildViewController:self.previewViewController];
-    self.previewViewController.view.translatesAutoresizingMaskIntoConstraints = NO;
-    self.previewViewController.view.wantsLayer = YES;
+    NSStackView *content = [NSStackView stackViewWithViews:@[title, encoderRow, qualityRow, self.sizeEstimateLabel]];
+    content.orientation = NSUserInterfaceLayoutOrientationVertical;
+    content.alignment = NSLayoutAttributeLeading;
+    content.spacing = 7;
 
-    self.previewPositionSlider = [[NSSlider alloc] initWithFrame:NSZeroRect];
-    self.previewPositionSlider.controlSize = NSControlSizeSmall;
-    self.previewPositionSlider.continuous = YES;
-    self.previewPositionSlider.target = self;
-    self.previewPositionSlider.action = @selector(previewPositionChanged:);
-    [self.previewPositionSlider setContentHuggingPriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
-    self.previewPositionSlider.accessibilityLabel = NSLocalizedString(@"Preview position", @"Video -> Preview position slider");
-
-    self.previewTimeLabel = HBLabel(@"—");
-    self.previewTimeLabel.font = [NSFont monospacedDigitSystemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightRegular];
-
-    NSStackView *previewRow = [NSStackView stackViewWithViews:@[HBLabel(NSLocalizedString(@"Preview:", @"Video -> Preview label")), self.previewPositionSlider, self.previewTimeLabel]];
-    previewRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
-    previewRow.alignment = NSLayoutAttributeCenterY;
-    previewRow.spacing = 8;
-
-    self.setInButton = HBButton(NSLocalizedString(@"Set In", @"Video -> Set range start"), self, @selector(setRangeStart:));
-    self.setOutButton = HBButton(NSLocalizedString(@"Set Out", @"Video -> Set range end"), self, @selector(setRangeEnd:));
-    self.fullVideoButton = HBButton(NSLocalizedString(@"Full Video", @"Video -> Reset range"), self, @selector(resetRange:));
-
-    self.rangeDurationLabel = HBLabel(NSLocalizedString(@"Duration: —", @"Video -> Range duration"));
-    self.rangeDurationLabel.font = [NSFont monospacedDigitSystemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightRegular];
-
-    NSStackView *rangeRow = [NSStackView stackViewWithViews:@[HBLabel(NSLocalizedString(@"Range:", @"Video -> Range label")),
-                                                             self.setInButton, self.setOutButton, self.fullVideoButton,
-                                                             self.rangeDurationLabel]];
-    rangeRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
-    rangeRow.alignment = NSLayoutAttributeCenterY;
-    rangeRow.spacing = 6;
-
-    NSStackView *stack = [NSStackView stackViewWithViews:@[encoderRow, qualityRow, self.sizeEstimateLabel,
-                                                           self.previewViewController.view, previewRow, rangeRow]];
-    stack.orientation = NSUserInterfaceLayoutOrientationVertical;
-    stack.alignment = NSLayoutAttributeLeading;
-    stack.spacing = 10;
-    stack.translatesAutoresizingMaskIntoConstraints = NO;
-
-    [view addSubview:stack];
-
+    [card addSubview:content];
+    content.translatesAutoresizingMaskIntoConstraints = NO;
     [NSLayoutConstraint activateConstraints:@[
-        [stack.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:20],
-        [stack.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-20],
-        [stack.topAnchor constraintEqualToAnchor:view.topAnchor constant:20],
-        [stack.bottomAnchor constraintLessThanOrEqualToAnchor:view.bottomAnchor constant:-20],
-        [encoderRow.widthAnchor constraintEqualToAnchor:stack.widthAnchor],
-        [qualityRow.widthAnchor constraintEqualToAnchor:stack.widthAnchor],
-        [self.previewViewController.view.widthAnchor constraintEqualToAnchor:stack.widthAnchor],
-        [self.previewViewController.view.heightAnchor constraintEqualToConstant:170],
-        [previewRow.widthAnchor constraintEqualToAnchor:stack.widthAnchor],
-        [rangeRow.widthAnchor constraintEqualToAnchor:stack.widthAnchor],
-        [self.encoderPopUp.widthAnchor constraintGreaterThanOrEqualToConstant:240],
-        [self.qualitySlider.widthAnchor constraintGreaterThanOrEqualToConstant:240],
-        [self.qualityValueLabel.widthAnchor constraintGreaterThanOrEqualToConstant:70],
-        [self.previewPositionSlider.widthAnchor constraintGreaterThanOrEqualToConstant:240],
-        [self.previewTimeLabel.widthAnchor constraintGreaterThanOrEqualToConstant:120],
+        [content.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:14],
+        [content.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-14],
+        [content.topAnchor constraintEqualToAnchor:card.topAnchor constant:12],
+        [content.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-12],
+        [encoderRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
+        [qualityRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
     ]];
 
     [self.encoderPopUp bind:NSContentBinding
@@ -231,92 +231,130 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
                  withKeyPath:@"video.isConstantQualitySupported"
                      options:nil];
 
-    self.view = view;
-
-    [self setupQualitySlider];
-    [self updateQualityValueLabel];
-    [self updateRangeDurationLabel];
-    [self updateRangeControls];
-    [self updatePreviewConfiguration];
+    return card;
 }
 
-- (void)setVideo:(HBVideo *)video
+- (HBCardView *)buildPreviewCard
 {
-    _video = video;
+    HBCardView *card = [[HBCardView alloc] initWithFrame:NSZeroRect];
+    card.cornerRadius = 12;
+    card.cardBackgroundColor = NSColor.blackColor;
+    card.cardBorderColor = [NSColor colorWithWhite:1 alpha:0.08];
+    card.showsShadow = YES;
 
-    if (video && video.isConstantQualitySupported)
-    {
-        video.qualityType = HBVideoQualityTypeConstantQuality;
-    }
+    self.previewView = [[HBPreviewView alloc] initWithFrame:NSZeroRect];
+    self.previewView.translatesAutoresizingMaskIntoConstraints = NO;
+    self.previewView.showShadow = NO;
+    self.previewView.showBorder = NO;
+    self.previewView.fitToView = YES;
+    self.previewView.wantsLayer = YES;
+    self.previewView.layer.cornerRadius = 10;
+    self.previewView.layer.masksToBounds = YES;
 
-    [self setupQualitySlider];
-    [self updateQualityValueLabel];
-    [self scheduleSizeEstimate];
+    [card addSubview:self.previewView];
+    [NSLayoutConstraint activateConstraints:@[
+        [self.previewView.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:3],
+        [self.previewView.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-3],
+        [self.previewView.topAnchor constraintEqualToAnchor:card.topAnchor constant:3],
+        [self.previewView.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-3],
+    ]];
+
+    NSView *badge = [[NSView alloc] initWithFrame:NSZeroRect];
+    badge.wantsLayer = YES;
+    badge.layer.backgroundColor = [NSColor.blackColor colorWithAlphaComponent:0.62].CGColor;
+    badge.layer.cornerRadius = 6;
+    badge.translatesAutoresizingMaskIntoConstraints = NO;
+    badge.layer.masksToBounds = YES;
+    [card addSubview:badge];
+
+    self.previewTimeLabel = HBNumberLabel(@"—");
+    self.previewTimeLabel.textColor = NSColor.whiteColor;
+    self.previewTimeLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [badge addSubview:self.previewTimeLabel];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [badge.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-12],
+        [badge.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-12],
+        [self.previewTimeLabel.leadingAnchor constraintEqualToAnchor:badge.leadingAnchor constant:7],
+        [self.previewTimeLabel.trailingAnchor constraintEqualToAnchor:badge.trailingAnchor constant:-7],
+        [self.previewTimeLabel.topAnchor constraintEqualToAnchor:badge.topAnchor constant:3],
+        [self.previewTimeLabel.bottomAnchor constraintEqualToAnchor:badge.bottomAnchor constant:-3],
+    ]];
+
+    return card;
 }
 
-- (void)setJob:(HBJob *)job
+- (HBCardView *)buildTimelineCard
 {
-    if (self.job)
-    {
-        [self.job.range removeObserver:self forKeyPath:@"type" context:HBVideoControllerRangeContext];
-        [self.job.range removeObserver:self forKeyPath:@"frameStart" context:HBVideoControllerRangeContext];
-        [self.job.range removeObserver:self forKeyPath:@"frameStop" context:HBVideoControllerRangeContext];
-    }
+    HBCardView *card = [[HBCardView alloc] initWithFrame:NSZeroRect];
+    card.cornerRadius = 12;
 
-    _job = job;
+    self.timelineView = [[HBTimelineView alloc] initWithFrame:NSZeroRect];
+    self.timelineView.translatesAutoresizingMaskIntoConstraints = NO;
+    self.timelineView.delegate = self;
 
-    if (job)
-    {
-        [job.range addObserver:self forKeyPath:@"type" options:0 context:HBVideoControllerRangeContext];
-        [job.range addObserver:self forKeyPath:@"frameStart" options:0 context:HBVideoControllerRangeContext];
-        [job.range addObserver:self forKeyPath:@"frameStop" options:0 context:HBVideoControllerRangeContext];
-    }
+    self.inField = [self frameField];
+    self.outField = [self frameField];
+    self.inTimeLabel = HBNumberLabel(@"00:00:00");
+    self.outTimeLabel = HBNumberLabel(@"00:00:00");
+    self.rangeDurationLabel = HBNumberLabel(NSLocalizedString(@"Duration: 00:00:00", @"Video -> Range duration"));
+    self.rangeDurationLabel.textColor = NSColor.secondaryLabelColor;
 
-    self.video = job.video;
+    self.setInButton = HBButton(NSLocalizedString(@"Set In", @"Video -> Set range start"), self, @selector(setRangeStart:));
+    self.setOutButton = HBButton(NSLocalizedString(@"Set Out", @"Video -> Set range end"), self, @selector(setRangeEnd:));
+    self.resetButton = HBButton(NSLocalizedString(@"Reset", @"Video -> Reset range"), self, @selector(resetRange:));
 
-    [self updateRangeDurationLabel];
-    [self updateRangeControls];
+    NSStackView *rangeRow = [NSStackView stackViewWithViews:@[
+        HBLabel(NSLocalizedString(@"In", @"Video -> Range in label"), 11, NSFontWeightMedium),
+        self.inField, self.inTimeLabel,
+        HBLabel(NSLocalizedString(@"Out", @"Video -> Range out label"), 11, NSFontWeightMedium),
+        self.outField, self.outTimeLabel,
+        self.rangeDurationLabel,
+        self.setInButton, self.setOutButton, self.resetButton
+    ]];
+    rangeRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    rangeRow.alignment = NSLayoutAttributeCenterY;
+    rangeRow.spacing = 7;
 
-    if (job == nil)
-    {
-        [self cancelSizeEstimate];
-        self.generator = nil;
-        self.sizeEstimateLabel.stringValue = NSLocalizedString(@"Estimated size: —", @"Video -> Estimated size");
-        [self updatePreviewConfiguration];
-    }
-    else
-    {
-        [self updatePreviewConfiguration];
-        [self scheduleSizeEstimate];
-    }
+    NSStackView *content = [NSStackView stackViewWithViews:@[self.timelineView, rangeRow]];
+    content.orientation = NSUserInterfaceLayoutOrientationVertical;
+    content.alignment = NSLayoutAttributeLeading;
+    content.spacing = 8;
+    content.translatesAutoresizingMaskIntoConstraints = NO;
+    [card addSubview:content];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [content.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:12],
+        [content.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-12],
+        [content.topAnchor constraintEqualToAnchor:card.topAnchor constant:10],
+        [content.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-10],
+        [self.timelineView.widthAnchor constraintEqualToAnchor:content.widthAnchor],
+        [rangeRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
+        [self.inField.widthAnchor constraintEqualToConstant:54],
+        [self.outField.widthAnchor constraintEqualToConstant:54],
+    ]];
+
+    return card;
 }
 
-- (void)setGenerator:(HBPreviewGenerator *)generator
+- (NSTextField *)frameField
 {
-    if (_generator == generator)
-    {
-        return;
-    }
+    NSTextField *field = [[NSTextField alloc] initWithFrame:NSZeroRect];
+    field.controlSize = NSControlSizeSmall;
+    field.alignment = NSTextAlignmentRight;
+    field.font = [NSFont monospacedDigitSystemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightRegular];
+    field.delegate = self;
+    field.target = self;
+    field.action = @selector(rangeFieldChanged:);
 
-    _generator = generator;
-    self.previewViewController.generator = generator;
+    NSNumberFormatter *formatter = [[NSNumberFormatter alloc] init];
+    formatter.allowsFloats = NO;
+    formatter.minimum = @0;
+    formatter.maximum = @(INT_MAX);
+    formatter.usesGroupingSeparator = NO;
+    field.formatter = formatter;
 
-    [self updatePreviewConfiguration];
-}
-
-- (void)setEstimatingSuspended:(BOOL)estimatingSuspended
-{
-    _estimatingSuspended = estimatingSuspended;
-
-    if (estimatingSuspended)
-    {
-        [self cancelSizeEstimate];
-        self.sizeEstimateLabel.stringValue = NSLocalizedString(@"Estimated size: paused", @"Video -> Estimated size paused");
-    }
-    else
-    {
-        [self scheduleSizeEstimate];
-    }
+    return field;
 }
 
 #pragma mark - KVO
@@ -345,37 +383,97 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
             [self setupQualitySlider];
         }
     }
-    else if (context == HBVideoControllerRangeContext)
-    {
-        if ([keyPath isEqualToString:@"type"] ||
-            [keyPath isEqualToString:@"frameStart"] ||
-            [keyPath isEqualToString:@"frameStop"])
-        {
-            [self updateRangeDurationLabel];
-            [self scheduleSizeEstimate];
-        }
-    }
-    else if (context == HBVideoControllerPreviewContext)
-    {
-        if ([keyPath isEqualToString:@"selectedIndex"])
-        {
-            NSInteger index = self.previewViewController.selectedIndex;
-            self.previewPositionSlider.doubleValue = index;
-            [self updatePreviewTimeLabel];
-        }
-    }
     else
     {
         [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
     }
 }
 
+#pragma mark - Video settings
+
+- (void)setVideo:(HBVideo *)video
+{
+    _video = video;
+
+    if (video && video.isConstantQualitySupported)
+    {
+        video.qualityType = HBVideoQualityTypeConstantQuality;
+    }
+
+    [self setupQualitySlider];
+    [self updateQualityValueLabel];
+    [self scheduleSizeEstimate];
+}
+
+- (void)setJob:(HBJob *)job
+{
+    _job = job;
+
+    [self.previewProvider invalidate];
+    self.previewProvider = nil;
+
+    if (job)
+    {
+        [self convertRangeToFrames];
+    }
+
+    self.video = job.video;
+
+    [self updateRangeControls];
+    [self updateTimelineFromRange];
+    [self updatePreviewTimeLabel];
+
+    if (job == nil)
+    {
+        [self cancelSizeEstimate];
+        self.generator = nil;
+        self.sizeEstimateLabel.stringValue = NSLocalizedString(@"Estimated size: —", @"Video -> Estimated size");
+        self.previewView.image = [NSImage imageNamed:@"ColorBars"];
+    }
+    else
+    {
+        [self scheduleSizeEstimate];
+        [self requestPreviewAtFrame:self.timelineView.playheadFrame exact:YES];
+    }
+}
+
+- (void)setGenerator:(HBPreviewGenerator *)generator
+{
+    if (_generator == generator)
+    {
+        return;
+    }
+
+    _generator = generator;
+    [self.previewProvider invalidate];
+    self.previewProvider = nil;
+
+    if (generator && self.job)
+    {
+        self.previewProvider = [[HBFramePreviewProvider alloc] initWithJob:self.job previewGenerator:generator];
+        [self requestFilmstrip];
+    }
+
+    [self requestPreviewAtFrame:self.timelineView.playheadFrame exact:YES];
+}
+
+- (void)setEstimatingSuspended:(BOOL)estimatingSuspended
+{
+    _estimatingSuspended = estimatingSuspended;
+
+    if (estimatingSuspended)
+    {
+        [self cancelSizeEstimate];
+        self.sizeEstimateLabel.stringValue = NSLocalizedString(@"Estimated size: paused", @"Video -> Estimated size paused");
+    }
+    else
+    {
+        [self scheduleSizeEstimate];
+    }
+}
+
 #pragma mark - Quality
 
-/*
- * Use this method to setup the quality slider for cq/rf values depending on
- * the video encoder selected.
- */
 - (void)setupQualitySlider
 {
     if (self.video == nil)
@@ -396,16 +494,12 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
 
     if (granularity < 1.0f)
     {
-        // Encoders that allow fractional CQ values often have a low granularity
-        // which makes the slider hard to use, so use a value from preferences.
         granularity = 1.0f / [NSUserDefaults.standardUserDefaults integerForKey:HBCqSliderFractional];
     }
 
     self.qualitySlider.minValue = minValue;
     self.qualitySlider.maxValue = maxValue;
 
-    // Replace the slider transformer with a new one,
-    // configured with the new max/min/direction values.
     [self.qualitySlider unbind:NSValueBinding];
     HBQualityTransformer *transformer = [[HBQualityTransformer alloc] initWithReversedDirection:(direction != 0)
                                                                                           min:minValue
@@ -444,103 +538,33 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     }
 }
 
-#pragma mark - Preview
+#pragma mark - Range
 
-- (void)updatePreviewConfiguration
+- (void)convertRangeToFrames
 {
-    NSUInteger count = self.generator.imagesCount;
-
-    self.previewPositionSlider.minValue = 0;
-    self.previewPositionSlider.maxValue = count > 1 ? count - 1 : 0;
-    self.previewPositionSlider.enabled = count > 1;
-
-    NSInteger index = 0;
-    if (self.job && count > 0)
+    HBJob *job = self.job;
+    if (job == nil)
     {
-        index = [self previewIndexForTime:self.job.range.startTimeSeconds];
-    }
-
-    self.previewViewController.selectedIndex = index;
-    self.previewPositionSlider.doubleValue = index;
-    [self.previewViewController update];
-    [self updatePreviewTimeLabel];
-}
-
-- (IBAction)previewPositionChanged:(NSSlider *)sender
-{
-    self.previewViewController.selectedIndex = (NSInteger)round(sender.doubleValue);
-    [self.previewViewController update];
-    [self updatePreviewTimeLabel];
-}
-
-- (NSTimeInterval)titleDuration
-{
-    return self.job.title.duration;
-}
-
-- (NSTimeInterval)timeForPreviewIndex:(NSInteger)index
-{
-    NSUInteger count = self.generator.imagesCount;
-    NSTimeInterval duration = self.titleDuration;
-
-    if (count == 0 || duration <= 0)
-    {
-        return 0;
-    }
-
-    index = MAX(0, MIN(index, (NSInteger)count - 1));
-    return ((index + 1.0) / (count + 1.0)) * duration;
-}
-
-- (NSInteger)previewIndexForTime:(NSTimeInterval)time
-{
-    NSUInteger count = self.generator.imagesCount;
-    NSTimeInterval duration = self.titleDuration;
-
-    if (count == 0 || duration <= 0)
-    {
-        return 0;
-    }
-
-    NSInteger index = lround((time / duration) * (count + 1.0) - 1.0);
-    return MAX(0, MIN(index, (NSInteger)count - 1));
-}
-
-- (void)updatePreviewTimeLabel
-{
-    if (self.job == nil || self.generator == nil || self.generator.imagesCount == 0)
-    {
-        self.previewTimeLabel.stringValue = @"—";
         return;
     }
 
-    NSTimeInterval current = [self timeForPreviewIndex:self.previewViewController.selectedIndex];
-    NSTimeInterval duration = self.titleDuration;
-    self.previewTimeLabel.stringValue = [NSString stringWithFormat:@"%@ / %@", HBTimeString(current), HBTimeString(duration)];
-}
+    NSInteger maxFrame = MAX(0, job.title.frames - 1);
+    double fps = job.title.fps > 0 ? job.title.fps : 30;
 
-#pragma mark - Range
-
-- (void)rangeDidChange:(NSNotification *)notification
-{
-    [self updateRangeDurationLabel];
-    [self scheduleSizeEstimate];
-}
-
-- (void)previewSettingsDidChange:(NSNotification *)notification
-{
-    [self.previewViewController update];
-}
-
-- (void)updateRangeDurationLabel
-{
-    if (self.job)
+    if (job.range.type != HBRangeTypeFrames)
     {
-        self.rangeDurationLabel.stringValue = [NSString stringWithFormat:NSLocalizedString(@"Duration: %@", @"Video -> Range duration"), self.job.range.duration];
+        NSInteger start = (NSInteger)llround(job.range.startTimeSeconds * fps);
+        NSInteger stop = (NSInteger)llround((job.range.startTimeSeconds + job.range.durationSeconds) * fps) - 1;
+        start = MAX(0, MIN(start, maxFrame));
+        stop = MAX(start, MIN(stop, maxFrame));
+        job.range.type = HBRangeTypeFrames;
+        job.range.frameStart = (int)start;
+        job.range.frameStop = (int)stop;
     }
     else
     {
-        self.rangeDurationLabel.stringValue = NSLocalizedString(@"Duration: —", @"Video -> Range duration");
+        job.range.frameStart = (int)MAX(0, MIN(job.range.frameStart, maxFrame));
+        job.range.frameStop = (int)MAX(job.range.frameStart, MIN(job.range.frameStop, maxFrame));
     }
 }
 
@@ -549,62 +573,236 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     BOOL enabled = self.job != nil;
     self.setInButton.enabled = enabled;
     self.setOutButton.enabled = enabled;
-    self.fullVideoButton.enabled = enabled;
+    self.resetButton.enabled = enabled;
+    self.inField.enabled = enabled;
+    self.outField.enabled = enabled;
+    self.timelineView.enabled = enabled;
+}
+
+- (void)updateTimelineFromRange
+{
+    if (self.job == nil)
+    {
+        self.timelineView.maxFrame = 1;
+        self.timelineView.startFrame = 0;
+        self.timelineView.stopFrame = 1;
+        self.timelineView.playheadFrame = 0;
+        self.timelineView.framesPerSecond = 30;
+        self.timelineView.thumbnails = nil;
+        self.timelineView.chapterFrames = nil;
+        self.inField.stringValue = @"0";
+        self.outField.stringValue = @"0";
+        self.inTimeLabel.stringValue = @"00:00:00";
+        self.outTimeLabel.stringValue = @"00:00:00";
+        self.rangeDurationLabel.stringValue = NSLocalizedString(@"Duration: 00:00:00", @"Video -> Range duration");
+        return;
+    }
+
+    NSInteger maxFrame = MAX(0, self.job.title.frames - 1);
+    self.timelineView.maxFrame = maxFrame;
+    self.timelineView.framesPerSecond = self.job.title.fps > 0 ? self.job.title.fps : 30;
+    self.timelineView.startFrame = self.job.range.frameStart;
+    self.timelineView.stopFrame = self.job.range.frameStop;
+
+    NSInteger playhead = self.timelineView.playheadFrame;
+    if (playhead < self.job.range.frameStart || playhead > self.job.range.frameStop)
+    {
+        playhead = self.job.range.frameStart;
+    }
+    self.timelineView.playheadFrame = playhead;
+
+    NSMutableArray<NSNumber *> *chapterFrames = [NSMutableArray array];
+    double fps = self.timelineView.framesPerSecond;
+    for (HBChapter *chapter in self.job.title.chapters)
+    {
+        NSInteger frame = (NSInteger)llround(chapter.timestamp / 90000.0 * fps);
+        if (frame > 0 && frame <= maxFrame)
+        {
+            [chapterFrames addObject:@(frame)];
+        }
+    }
+    self.timelineView.chapterFrames = chapterFrames;
+
+    [self updateRangeLabels];
+    [self updatePreviewTimeLabel];
+}
+
+- (void)updateRangeLabels
+{
+    if (self.job == nil)
+    {
+        return;
+    }
+
+    self.inField.stringValue = [NSString stringWithFormat:@"%d", self.job.range.frameStart];
+    self.outField.stringValue = [NSString stringWithFormat:@"%d", self.job.range.frameStop];
+
+    double fps = self.timelineView.framesPerSecond;
+    self.inTimeLabel.stringValue = HBTimeStringFromSeconds(self.job.range.frameStart / fps);
+    self.outTimeLabel.stringValue = HBTimeStringFromSeconds(self.job.range.frameStop / fps);
+    self.rangeDurationLabel.stringValue = [NSString stringWithFormat:NSLocalizedString(@"Duration: %@", @"Video -> Range duration"), self.job.range.duration];
+}
+
+- (void)applyRangeStart:(NSInteger)start stop:(NSInteger)stop
+{
+    if (self.job == nil)
+    {
+        return;
+    }
+
+    NSInteger maxFrame = self.timelineView.maxFrame;
+    start = MAX(0, MIN(start, maxFrame));
+    stop = MAX(start, MIN(stop, maxFrame));
+
+    self.job.range.type = HBRangeTypeFrames;
+    self.job.range.frameStart = (int)start;
+    self.job.range.frameStop = (int)stop;
+
+    self.timelineView.startFrame = start;
+    self.timelineView.stopFrame = stop;
+
+    [self updateRangeLabels];
+    [self scheduleSizeEstimate];
 }
 
 - (IBAction)setRangeStart:(id)sender
 {
-    if (self.job == nil)
-    {
-        return;
-    }
-
-    int seconds = (int)round([self timeForPreviewIndex:self.previewViewController.selectedIndex]);
-    self.job.range.type = HBRangeTypeSeconds;
-    self.job.range.secondsStart = seconds;
-
-    if (self.job.range.secondsStop <= seconds)
-    {
-        self.job.range.secondsStop = MIN(self.job.title.duration, seconds + 1);
-    }
-
-    [self updateRangeDurationLabel];
-    [self scheduleSizeEstimate];
+    [self applyRangeStart:self.timelineView.playheadFrame stop:MAX(self.timelineView.playheadFrame, self.job.range.frameStop)];
 }
 
 - (IBAction)setRangeEnd:(id)sender
 {
-    if (self.job == nil)
-    {
-        return;
-    }
-
-    int seconds = (int)round([self timeForPreviewIndex:self.previewViewController.selectedIndex]);
-    self.job.range.type = HBRangeTypeSeconds;
-    self.job.range.secondsStop = seconds;
-
-    if (self.job.range.secondsStart >= seconds)
-    {
-        self.job.range.secondsStart = MAX(0, seconds - 1);
-    }
-
-    [self updateRangeDurationLabel];
-    [self scheduleSizeEstimate];
+    [self applyRangeStart:MIN(self.job.range.frameStart, self.timelineView.playheadFrame) stop:self.timelineView.playheadFrame];
 }
 
 - (IBAction)resetRange:(id)sender
+{
+    [self applyRangeStart:0 stop:self.timelineView.maxFrame];
+}
+
+- (IBAction)rangeFieldChanged:(id)sender
 {
     if (self.job == nil)
     {
         return;
     }
 
-    self.job.range.type = HBRangeTypeSeconds;
-    self.job.range.secondsStart = 0;
-    self.job.range.secondsStop = self.job.title.duration;
+    NSInteger start = self.inField.integerValue;
+    NSInteger stop = self.outField.integerValue;
+    [self applyRangeStart:start stop:stop];
+    [self updateTimelineFromRange];
+}
 
-    [self updateRangeDurationLabel];
+- (void)controlTextDidEndEditing:(NSNotification *)obj
+{
+    [self rangeFieldChanged:obj.object];
+}
+
+- (void)rangeDidChange:(NSNotification *)notification
+{
+    [self updateTimelineFromRange];
     [self scheduleSizeEstimate];
+}
+
+#pragma mark - Timeline delegate
+
+- (void)timelineViewDidChangeRange:(HBTimelineView *)timelineView
+{
+    [self applyRangeStart:timelineView.startFrame stop:timelineView.stopFrame];
+}
+
+- (void)timelineView:(HBTimelineView *)timelineView didChangePlayheadToFrame:(NSInteger)frame
+{
+    [self updatePreviewTimeLabel];
+    [self requestPreviewAtFrame:frame exact:NO];
+}
+
+- (void)timelineViewDidFinishScrubbing:(HBTimelineView *)timelineView
+{
+    [self requestPreviewAtFrame:timelineView.playheadFrame exact:YES];
+}
+
+#pragma mark - Preview
+
+- (void)requestPreviewAtFrame:(NSInteger)frame exact:(BOOL)exact
+{
+    if (self.previewProvider == nil)
+    {
+        return;
+    }
+
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(requestPendingPreview) object:nil];
+
+    if (exact)
+    {
+        [self performPreviewRequestAtFrame:frame exact:YES];
+    }
+    else
+    {
+        self.pendingPreviewFrame = frame;
+        [self performSelector:@selector(requestPendingPreview) withObject:nil afterDelay:0.06];
+    }
+}
+
+- (void)requestPendingPreview
+{
+    [self performPreviewRequestAtFrame:self.pendingPreviewFrame exact:NO];
+}
+
+- (void)performPreviewRequestAtFrame:(NSInteger)frame exact:(BOOL)exact
+{
+    NSInteger requestedFrame = frame;
+    __weak typeof(self) weakSelf = self;
+    [self.previewProvider requestImageAtFrame:frame exact:exact completion:^(NSImage *image) {
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (strongSelf == nil || strongSelf.timelineView.playheadFrame != requestedFrame)
+        {
+            return;
+        }
+
+        if (image)
+        {
+            strongSelf.previewView.image = image;
+        }
+        else
+        {
+            strongSelf.previewView.image = [NSImage imageNamed:@"ColorBars"];
+        }
+    }];
+}
+
+- (void)requestFilmstrip
+{
+    if (self.previewProvider == nil || self.job == nil)
+    {
+        return;
+    }
+
+    NSInteger maxFrame = self.timelineView.maxFrame;
+    NSMutableArray<NSNumber *> *frames = [NSMutableArray array];
+    for (int i = 0; i < 8; i++)
+    {
+        NSInteger frame = maxFrame > 0 ? (NSInteger)llround(maxFrame * (i + 0.5) / 8.0) : 0;
+        [frames addObject:@(frame)];
+    }
+
+    __weak typeof(self) weakSelf = self;
+    [self.previewProvider requestThumbnailsAtFrames:frames completion:^(NSArray<NSImage *> *images) {
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (strongSelf == nil)
+        {
+            return;
+        }
+        strongSelf.timelineView.thumbnails = images;
+    }];
+}
+
+- (void)updatePreviewTimeLabel
+{
+    double fps = self.timelineView.framesPerSecond > 0 ? self.timelineView.framesPerSecond : 30;
+    double current = self.timelineView.playheadFrame / fps;
+    double total = self.timelineView.maxFrame / fps;
+    self.previewTimeLabel.stringValue = [NSString stringWithFormat:@"%@ / %@", HBTimeStringFromSeconds(current), HBTimeStringFromSeconds(total)];
 }
 
 #pragma mark - Size estimation
@@ -640,18 +838,18 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
 
     __weak typeof(self) weakSelf = self;
     [estimator estimateWithCompletionHandler:^(unsigned long long bytes, NSError *error) {
-        __strong typeof(self) self = weakSelf;
-        if (self == nil || self.sizeEstimator != estimator)
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (strongSelf == nil || strongSelf.sizeEstimator != estimator)
         {
             return;
         }
 
-        self.sizeEstimator = nil;
+        strongSelf.sizeEstimator = nil;
 
         if (error != nil || bytes == 0)
         {
-            self.sizeEstimateLabel.stringValue = NSLocalizedString(@"Estimated size: —", @"Video -> Estimated size");
-            self.sizeEstimateLabel.toolTip = error.localizedDescription;
+            strongSelf.sizeEstimateLabel.stringValue = NSLocalizedString(@"Estimated size: —", @"Video -> Estimated size");
+            strongSelf.sizeEstimateLabel.toolTip = error.localizedDescription;
             return;
         }
 
@@ -661,8 +859,8 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
         formatter.zeroPadsFractionDigits = NO;
         NSString *size = [formatter stringFromByteCount:(long long)bytes];
 
-        self.sizeEstimateLabel.stringValue = [NSString stringWithFormat:NSLocalizedString(@"Estimated size: ~ %@", @"Video -> Estimated size value"), size];
-        self.sizeEstimateLabel.toolTip = NSLocalizedString(@"Approximate size, based on a short sample encode with the current settings.", @"Video -> Estimated size tooltip");
+        strongSelf.sizeEstimateLabel.stringValue = [NSString stringWithFormat:NSLocalizedString(@"Estimated size: ~ %@", @"Video -> Estimated size value"), size];
+        strongSelf.sizeEstimateLabel.toolTip = NSLocalizedString(@"Approximate size, based on a short sample encode with the current settings.", @"Video -> Estimated size tooltip");
     }];
 }
 

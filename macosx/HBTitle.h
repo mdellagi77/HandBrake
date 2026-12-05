@@ -77,6 +77,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) int angles;
 @property (nonatomic, readonly) int duration;
 @property (nonatomic, readonly) int frames;
+@property (nonatomic, readonly) double fps;
 
 @property (nonatomic, readonly) NSString *timeCode;
 
