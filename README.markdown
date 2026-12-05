@@ -10,6 +10,10 @@ It keeps HandBrake's encoding core — libhb, x264, x265, SVT-AV1, FFmpeg and fr
 
 This is a personal fork and is not affiliated with the HandBrake project.
 
+<p align="center">
+  <img src="docs/minibreak-ui.png" alt="minibreak main window" width="900">
+</p>
+
 ## What it does
 
 - **One-page macOS interface** — source, codec, quality, format, audio, subtitles, trim, preview and queue all in one window.
