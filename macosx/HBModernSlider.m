@@ -85,17 +85,7 @@ NSColor *HBQualityColorForFraction(double fraction)
                                                              xRadius:trackHeight / 2
                                                              yRadius:trackHeight / 2];
 
-    NSColor *fillColor;
-    if (@available(macOS 10.14, *))
-    {
-        fillColor = NSColor.controlAccentColor;
-    }
-    else
-    {
-        fillColor = NSColor.systemBlueColor;
-    }
-
-    [fillColor setFill];
+    [[NSColor colorWithWhite:0.16 alpha:1.0] setFill];
     [fillPath fill];
 }
 

@@ -207,9 +207,6 @@ static NSView *HBSpacer(void)
     HBCardView *card = [[HBCardView alloc] initWithFrame:NSZeroRect];
     card.cornerRadius = 12;
 
-    NSTextField *title = HBLabel(NSLocalizedString(@"ENCODE", @"Video card title"), 10, NSFontWeightSemibold);
-    title.textColor = NSColor.secondaryLabelColor;
-
     self.sizeEstimateLabel = HBLabel(NSLocalizedString(@"Estimated size: —", @"Video -> Estimated size"), NSFont.smallSystemFontSize, NSFontWeightRegular);
     self.sizeEstimateLabel.textColor = NSColor.secondaryLabelColor;
     [self.sizeEstimateLabel setContentCompressionResistancePriority:NSLayoutPriorityDefaultHigh forOrientation:NSLayoutConstraintOrientationHorizontal];
@@ -217,7 +214,7 @@ static NSView *HBSpacer(void)
     self.moreButton = HBButton(NSLocalizedString(@"More…", @"Video -> More button"), self, @selector(showMorePopover:));
     [self.moreButton setContentHuggingPriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
 
-    NSStackView *headerRow = [NSStackView stackViewWithViews:@[title, HBSpacer(), self.moreButton]];
+    NSStackView *headerRow = [NSStackView stackViewWithViews:@[HBSpacer(), self.moreButton]];
     headerRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     headerRow.alignment = NSLayoutAttributeCenterY;
     headerRow.spacing = 8;
