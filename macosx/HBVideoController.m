@@ -67,8 +67,6 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
 @property (nonatomic, strong) NSTextField *outTimeLabel;
 @property (nonatomic, strong) NSTextField *rangeDurationLabel;
 
-@property (nonatomic, strong) NSButton *setInButton;
-@property (nonatomic, strong) NSButton *setOutButton;
 @property (nonatomic, strong) NSButton *resetButton;
 
 @property (nonatomic, strong, nullable) HBFramePreviewProvider *previewProvider;
@@ -145,12 +143,12 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
         [previewCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
         [timelineCard.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor],
         [videoCard.heightAnchor constraintEqualToConstant:124],
-        [previewCard.heightAnchor constraintEqualToConstant:126],
-        [timelineCard.heightAnchor constraintEqualToConstant:106],
+        [previewCard.heightAnchor constraintEqualToConstant:116],
+        [timelineCard.heightAnchor constraintEqualToConstant:116],
         [self.encoderPopUp.widthAnchor constraintGreaterThanOrEqualToConstant:260],
         [self.qualitySlider.widthAnchor constraintGreaterThanOrEqualToConstant:300],
         [self.qualityValueLabel.widthAnchor constraintGreaterThanOrEqualToConstant:62],
-        [self.timelineView.heightAnchor constraintEqualToConstant:56],
+        [self.timelineView.heightAnchor constraintEqualToConstant:66],
     ]];
 
     self.view = view;
@@ -300,8 +298,6 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     self.rangeDurationLabel = HBNumberLabel(NSLocalizedString(@"Duration: 00:00:00", @"Video -> Range duration"));
     self.rangeDurationLabel.textColor = NSColor.secondaryLabelColor;
 
-    self.setInButton = HBButton(NSLocalizedString(@"Set In", @"Video -> Set range start"), self, @selector(setRangeStart:));
-    self.setOutButton = HBButton(NSLocalizedString(@"Set Out", @"Video -> Set range end"), self, @selector(setRangeEnd:));
     self.resetButton = HBButton(NSLocalizedString(@"Reset", @"Video -> Reset range"), self, @selector(resetRange:));
 
     NSStackView *rangeRow = [NSStackView stackViewWithViews:@[
@@ -309,8 +305,7 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
         self.inField, self.inTimeLabel,
         HBLabel(NSLocalizedString(@"Out", @"Video -> Range out label"), 11, NSFontWeightMedium),
         self.outField, self.outTimeLabel,
-        self.rangeDurationLabel,
-        self.setInButton, self.setOutButton, self.resetButton
+        self.rangeDurationLabel, self.resetButton
     ]];
     rangeRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
     rangeRow.alignment = NSLayoutAttributeCenterY;
@@ -433,7 +428,7 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     else
     {
         [self scheduleSizeEstimate];
-        [self requestPreviewAtFrame:self.timelineView.playheadFrame exact:YES];
+        [self requestPreviewAtFrame:self.timelineView.previewFrame exact:YES];
     }
 }
 
@@ -454,7 +449,7 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
         [self requestFilmstrip];
     }
 
-    [self requestPreviewAtFrame:self.timelineView.playheadFrame exact:YES];
+    [self requestPreviewAtFrame:self.timelineView.previewFrame exact:YES];
 }
 
 - (void)setEstimatingSuspended:(BOOL)estimatingSuspended
@@ -571,8 +566,6 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
 - (void)updateRangeControls
 {
     BOOL enabled = self.job != nil;
-    self.setInButton.enabled = enabled;
-    self.setOutButton.enabled = enabled;
     self.resetButton.enabled = enabled;
     self.inField.enabled = enabled;
     self.outField.enabled = enabled;
@@ -586,7 +579,7 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
         self.timelineView.maxFrame = 1;
         self.timelineView.startFrame = 0;
         self.timelineView.stopFrame = 1;
-        self.timelineView.playheadFrame = 0;
+        self.timelineView.previewFrame = 0;
         self.timelineView.framesPerSecond = 30;
         self.timelineView.thumbnails = nil;
         self.timelineView.chapterFrames = nil;
@@ -604,12 +597,12 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     self.timelineView.startFrame = self.job.range.frameStart;
     self.timelineView.stopFrame = self.job.range.frameStop;
 
-    NSInteger playhead = self.timelineView.playheadFrame;
-    if (playhead < self.job.range.frameStart || playhead > self.job.range.frameStop)
+    NSInteger preview = self.timelineView.previewFrame;
+    if (preview < self.job.range.frameStart || preview > self.job.range.frameStop)
     {
-        playhead = self.job.range.frameStart;
+        preview = self.job.range.frameStart;
     }
-    self.timelineView.playheadFrame = playhead;
+    self.timelineView.previewFrame = preview;
 
     NSMutableArray<NSNumber *> *chapterFrames = [NSMutableArray array];
     double fps = self.timelineView.framesPerSecond;
@@ -661,23 +654,21 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     self.timelineView.startFrame = start;
     self.timelineView.stopFrame = stop;
 
+    if (self.timelineView.previewFrame < start || self.timelineView.previewFrame > stop)
+    {
+        self.timelineView.previewFrame = start;
+    }
+
     [self updateRangeLabels];
     [self scheduleSizeEstimate];
-}
-
-- (IBAction)setRangeStart:(id)sender
-{
-    [self applyRangeStart:self.timelineView.playheadFrame stop:MAX(self.timelineView.playheadFrame, self.job.range.frameStop)];
-}
-
-- (IBAction)setRangeEnd:(id)sender
-{
-    [self applyRangeStart:MIN(self.job.range.frameStart, self.timelineView.playheadFrame) stop:self.timelineView.playheadFrame];
 }
 
 - (IBAction)resetRange:(id)sender
 {
     [self applyRangeStart:0 stop:self.timelineView.maxFrame];
+    self.timelineView.previewFrame = 0;
+    [self updatePreviewTimeLabel];
+    [self requestPreviewAtFrame:0 exact:YES];
 }
 
 - (IBAction)rangeFieldChanged:(id)sender
@@ -691,6 +682,7 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     NSInteger stop = self.outField.integerValue;
     [self applyRangeStart:start stop:stop];
     [self updateTimelineFromRange];
+    [self requestPreviewAtFrame:self.timelineView.previewFrame exact:YES];
 }
 
 - (void)controlTextDidEndEditing:(NSNotification *)obj
@@ -711,7 +703,7 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     [self applyRangeStart:timelineView.startFrame stop:timelineView.stopFrame];
 }
 
-- (void)timelineView:(HBTimelineView *)timelineView didChangePlayheadToFrame:(NSInteger)frame
+- (void)timelineView:(HBTimelineView *)timelineView didRequestPreviewAtFrame:(NSInteger)frame
 {
     [self updatePreviewTimeLabel];
     [self requestPreviewAtFrame:frame exact:NO];
@@ -719,7 +711,7 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
 
 - (void)timelineViewDidFinishScrubbing:(HBTimelineView *)timelineView
 {
-    [self requestPreviewAtFrame:timelineView.playheadFrame exact:YES];
+    [self requestPreviewAtFrame:timelineView.previewFrame exact:YES];
 }
 
 #pragma mark - Preview
@@ -755,7 +747,7 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     __weak typeof(self) weakSelf = self;
     [self.previewProvider requestCGImageAtFrame:frame exact:exact completion:^(CGImageRef image) {
         __strong typeof(weakSelf) strongSelf = weakSelf;
-        if (strongSelf == nil || strongSelf.timelineView.playheadFrame != requestedFrame)
+        if (strongSelf == nil || strongSelf.timelineView.previewFrame != requestedFrame)
         {
             if (image)
             {
@@ -805,7 +797,7 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
 - (void)updatePreviewTimeLabel
 {
     double fps = self.timelineView.framesPerSecond > 0 ? self.timelineView.framesPerSecond : 30;
-    double current = self.timelineView.playheadFrame / fps;
+    double current = self.timelineView.previewFrame / fps;
     double total = self.timelineView.maxFrame / fps;
     self.previewTimeLabel.stringValue = [NSString stringWithFormat:@"%@ / %@", HBTimeStringFromSeconds(current), HBTimeStringFromSeconds(total)];
 }

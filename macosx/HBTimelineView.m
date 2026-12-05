@@ -7,18 +7,21 @@
 #import <math.h>
 #import "HBTimelineView.h"
 
-static NSColor *HBTimelineAccentColor(void)
+#define HANDLE_WIDTH 16.0
+#define HANDLE_INSET 3.0
+
+static NSColor *HBTimelineYellowColor(void)
 {
     if (@available(macOS 10.14, *))
     {
-        return NSColor.controlAccentColor;
+        return NSColor.systemYellowColor;
     }
-    return NSColor.systemBlueColor;
+    return [NSColor colorWithCalibratedRed:1.0 green:0.8 blue:0.0 alpha:1.0];
 }
 
 typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
     HBTimelineDragModeNone,
-    HBTimelineDragModePlayhead,
+    HBTimelineDragModePreview,
     HBTimelineDragModeStart,
     HBTimelineDragModeStop,
 };
@@ -26,6 +29,7 @@ typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
 @interface HBTimelineView ()
 
 @property (nonatomic) HBTimelineDragMode dragMode;
+@property (nonatomic) BOOL showsPreviewLine;
 
 @end
 
@@ -58,7 +62,7 @@ typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
     _maxFrame = 1;
     _startFrame = 0;
     _stopFrame = 1;
-    _playheadFrame = 0;
+    _previewFrame = 0;
     _framesPerSecond = 30;
     _enabled = YES;
 }
@@ -100,9 +104,9 @@ typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
     [self clampValues];
 }
 
-- (void)setPlayheadFrame:(NSInteger)playheadFrame
+- (void)setPreviewFrame:(NSInteger)previewFrame
 {
-    _playheadFrame = playheadFrame;
+    _previewFrame = previewFrame;
     [self clampValues];
 }
 
@@ -128,45 +132,40 @@ typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
         _stopFrame = _startFrame;
     }
 
-    _playheadFrame = MAX(0, MIN(_playheadFrame, _maxFrame));
+    _previewFrame = MAX(0, MIN(_previewFrame, _maxFrame));
     self.needsDisplay = YES;
+}
+
+- (BOOL)isTrimmed
+{
+    return self.startFrame > 0 || self.stopFrame < self.maxFrame;
 }
 
 #pragma mark - Geometry
 
 - (NSRect)filmstripRect
 {
-    CGFloat height = self.thumbnails.count > 0 ? 42 : 0;
-    if (height == 0)
-    {
-        return NSZeroRect;
-    }
-    return NSMakeRect(10, NSHeight(self.bounds) - height - 8, NSWidth(self.bounds) - 20, height);
-}
-
-- (NSRect)trackRect
-{
-    return NSMakeRect(10, 16, NSWidth(self.bounds) - 20, 5);
+    return NSMakeRect(8, 4, MAX(1, NSWidth(self.bounds) - 16), MAX(1, NSHeight(self.bounds) - 8));
 }
 
 - (CGFloat)xForFrame:(NSInteger)frame
 {
     if (self.maxFrame <= 0)
     {
-        return NSMinX(self.trackRect);
+        return NSMinX(self.filmstripRect);
     }
     double fraction = MAX(0, MIN(1, frame / (double)self.maxFrame));
-    return NSMinX(self.trackRect) + fraction * NSWidth(self.trackRect);
+    return NSMinX(self.filmstripRect) + fraction * NSWidth(self.filmstripRect);
 }
 
 - (NSInteger)frameForX:(CGFloat)x
 {
-    CGFloat width = NSWidth(self.trackRect);
+    CGFloat width = NSWidth(self.filmstripRect);
     if (width <= 0)
     {
         return 0;
     }
-    double fraction = (x - NSMinX(self.trackRect)) / width;
+    double fraction = (x - NSMinX(self.filmstripRect)) / width;
     fraction = MAX(0, MIN(1, fraction));
     return (NSInteger)llround(fraction * self.maxFrame);
 }
@@ -177,60 +176,38 @@ typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
 {
     [super drawRect:dirtyRect];
 
-    NSRect track = self.trackRect;
     NSRect filmstrip = self.filmstripRect;
-
-    if (!NSIsEmptyRect(filmstrip))
-    {
-        [self drawFilmstripInRect:filmstrip];
-    }
-
     CGFloat startX = [self xForFrame:self.startFrame];
     CGFloat stopX = [self xForFrame:self.stopFrame];
 
-    // Track background
-    NSBezierPath *trackPath = [NSBezierPath bezierPathWithRoundedRect:track xRadius:track.size.height / 2 yRadius:track.size.height / 2];
-    [NSColor.quaternaryLabelColor setFill];
-    [trackPath fill];
+    [self drawFilmstripInRect:filmstrip];
 
-    // Selected range
-    NSRect selectedRect = NSMakeRect(startX, NSMinY(track), MAX(1, stopX - startX), NSHeight(track));
-    NSBezierPath *selectedPath = [NSBezierPath bezierPathWithRoundedRect:selectedRect
-                                                                 xRadius:track.size.height / 2
-                                                                 yRadius:track.size.height / 2];
-    [HBTimelineAccentColor() setFill];
-    [selectedPath fill];
-
-    // Chapter ticks
+    // Chapter ticks.
     for (NSNumber *chapter in self.chapterFrames)
     {
         CGFloat x = [self xForFrame:chapter.integerValue];
         NSBezierPath *tick = [NSBezierPath bezierPath];
-        [tick moveToPoint:NSMakePoint(x, NSMinY(track) - 3)];
-        [tick lineToPoint:NSMakePoint(x, NSMaxY(track) + 3)];
+        [tick moveToPoint:NSMakePoint(x, NSMinY(filmstrip))];
+        [tick lineToPoint:NSMakePoint(x, NSMaxY(filmstrip))];
         tick.lineWidth = 1;
-        [[NSColor.secondaryLabelColor colorWithAlphaComponent:0.35] setStroke];
+        [[NSColor.whiteColor colorWithAlphaComponent:0.35] setStroke];
         [tick stroke];
     }
 
-    // Handles
-    [self drawHandleAtX:startX];
-    [self drawHandleAtX:stopX];
+    // Transient preview line.
+    if (self.showsPreviewLine)
+    {
+        CGFloat previewX = [self xForFrame:self.previewFrame];
+        NSBezierPath *line = [NSBezierPath bezierPath];
+        [line moveToPoint:NSMakePoint(previewX, NSMinY(filmstrip) - 2)];
+        [line lineToPoint:NSMakePoint(previewX, NSMaxY(filmstrip) + 2)];
+        line.lineWidth = 1.5;
+        [[NSColor.whiteColor colorWithAlphaComponent:0.9] setStroke];
+        [line stroke];
+    }
 
-    // Playhead
-    CGFloat playheadX = [self xForFrame:self.playheadFrame];
-    NSBezierPath *playhead = [NSBezierPath bezierPath];
-    CGFloat playheadTop = NSIsEmptyRect(filmstrip) ? NSMaxY(track) + 10 : NSMaxY(filmstrip) - 2;
-    [playhead moveToPoint:NSMakePoint(playheadX, NSMinY(track) - 10)];
-    [playhead lineToPoint:NSMakePoint(playheadX, playheadTop)];
-    playhead.lineWidth = 2;
-    [HBTimelineAccentColor() setStroke];
-    [playhead stroke];
-
-    NSBezierPath *playheadKnob = [NSBezierPath bezierPathWithOvalInRect:NSMakeRect(playheadX - 4, NSMinY(track) - 13, 8, 8)];
-    [HBTimelineAccentColor() setFill];
-    [playheadKnob fill];
-
+    [self drawHandleAtX:startX direction:-1];
+    [self drawHandleAtX:stopX direction:1];
 }
 
 - (void)drawFilmstripInRect:(NSRect)rect
@@ -259,7 +236,7 @@ typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
     CGFloat minX = NSMinX(rect);
     CGFloat maxX = NSMaxX(rect);
 
-    [[NSColor colorWithWhite:0 alpha:0.55] setFill];
+    [[NSColor colorWithWhite:0 alpha:0.58] setFill];
     if (startX > minX)
     {
         NSRectFill(NSMakeRect(minX, NSMinY(rect), startX - minX, rect.size.height));
@@ -269,23 +246,63 @@ typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
         NSRectFill(NSMakeRect(stopX, NSMinY(rect), maxX - stopX, rect.size.height));
     }
 
-    NSBezierPath *rangeOutline = [NSBezierPath bezierPathWithRect:NSMakeRect(startX, NSMinY(rect), MAX(1, stopX - startX), rect.size.height)];
-    rangeOutline.lineWidth = 2;
-    [HBTimelineAccentColor() setStroke];
-    [rangeOutline stroke];
+    if (self.isTrimmed)
+    {
+        NSRect selection = NSMakeRect(startX, NSMinY(rect) + 1, MAX(1, stopX - startX), rect.size.height - 2);
+        NSBezierPath *outline = [NSBezierPath bezierPathWithRoundedRect:selection xRadius:7 yRadius:7];
+        outline.lineWidth = 3;
+        [HBTimelineYellowColor() setStroke];
+        [outline stroke];
+    }
 
     [NSGraphicsContext restoreGraphicsState];
 }
 
-- (void)drawHandleAtX:(CGFloat)x
+- (void)drawHandleAtX:(CGFloat)x direction:(NSInteger)direction
 {
-    NSRect center = NSMakeRect(x - 7, NSMidY(self.trackRect) - 7, 14, 14);
-    NSBezierPath *knob = [NSBezierPath bezierPathWithOvalInRect:center];
-    [NSColor.whiteColor setFill];
-    [knob fill];
-    [HBTimelineAccentColor() setStroke];
-    [knob setLineWidth:2];
-    [knob stroke];
+    NSRect filmstrip = self.filmstripRect;
+    CGFloat height = NSHeight(filmstrip) + 8;
+    NSRect handleRect = NSMakeRect(x - HANDLE_WIDTH / 2,
+                                   NSMidY(filmstrip) - height / 2,
+                                   HANDLE_WIDTH,
+                                   height);
+
+    NSBezierPath *shadow = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(handleRect, 0, -1)
+                                                           xRadius:5
+                                                           yRadius:5];
+    [[NSColor.blackColor colorWithAlphaComponent:0.28] setFill];
+    [shadow fill];
+
+    NSBezierPath *handle = [NSBezierPath bezierPathWithRoundedRect:handleRect xRadius:5 yRadius:5];
+    [[NSColor.whiteColor colorWithAlphaComponent:0.96] setFill];
+    [handle fill];
+
+    [[NSColor.blackColor colorWithAlphaComponent:0.12] setStroke];
+    handle.lineWidth = 1;
+    [handle stroke];
+
+    // Draw a chevron pointing outwards, Photos-style.
+    CGFloat cx = NSMidX(handleRect);
+    CGFloat cy = NSMidY(handleRect);
+    CGFloat arrow = 3.5;
+    NSBezierPath *chevron = [NSBezierPath bezierPath];
+    if (direction < 0)
+    {
+        [chevron moveToPoint:NSMakePoint(cx + arrow, cy - arrow)];
+        [chevron lineToPoint:NSMakePoint(cx - arrow, cy)];
+        [chevron lineToPoint:NSMakePoint(cx + arrow, cy + arrow)];
+    }
+    else
+    {
+        [chevron moveToPoint:NSMakePoint(cx - arrow, cy - arrow)];
+        [chevron lineToPoint:NSMakePoint(cx + arrow, cy)];
+        [chevron lineToPoint:NSMakePoint(cx - arrow, cy + arrow)];
+    }
+    chevron.lineWidth = 1.8;
+    chevron.lineCapStyle = NSLineCapStyleRound;
+    chevron.lineJoinStyle = NSLineJoinStyleRound;
+    [[NSColor.blackColor colorWithAlphaComponent:0.62] setStroke];
+    [chevron stroke];
 }
 
 #pragma mark - Mouse
@@ -302,19 +319,25 @@ typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
     NSPoint point = [self convertPoint:event.locationInWindow fromView:nil];
     CGFloat startX = [self xForFrame:self.startFrame];
     CGFloat stopX = [self xForFrame:self.stopFrame];
-    CGFloat maxY = NSIsEmptyRect(self.filmstripRect) ? NSMaxY(self.trackRect) + 14 : NSMaxY(self.filmstripRect);
+    NSRect filmstrip = self.filmstripRect;
 
-    if (fabs(point.x - startX) <= 10 && point.y >= NSMinY(self.trackRect) - 14 && point.y <= maxY)
+    if (fabs(point.x - startX) <= HANDLE_WIDTH / 2 + 3 && NSPointInRect(point, NSInsetRect(filmstrip, -8, -8)))
     {
         self.dragMode = HBTimelineDragModeStart;
     }
-    else if (fabs(point.x - stopX) <= 10 && point.y >= NSMinY(self.trackRect) - 14 && point.y <= maxY)
+    else if (fabs(point.x - stopX) <= HANDLE_WIDTH / 2 + 3 && NSPointInRect(point, NSInsetRect(filmstrip, -8, -8)))
     {
         self.dragMode = HBTimelineDragModeStop;
     }
+    else if (point.x >= startX && point.x <= stopX)
+    {
+        self.dragMode = HBTimelineDragModePreview;
+        self.showsPreviewLine = YES;
+    }
     else
     {
-        self.dragMode = HBTimelineDragModePlayhead;
+        self.dragMode = HBTimelineDragModeNone;
+        return;
     }
 
     [self updateDragForPoint:point];
@@ -329,6 +352,8 @@ typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
 - (void)mouseUp:(NSEvent *)event
 {
     self.dragMode = HBTimelineDragModeNone;
+    self.showsPreviewLine = NO;
+    self.needsDisplay = YES;
     [self.delegate timelineViewDidFinishScrubbing:self];
 }
 
@@ -339,23 +364,23 @@ typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
     if (self.dragMode == HBTimelineDragModeStart)
     {
         self.startFrame = MIN(frame, self.stopFrame);
+        self.previewFrame = self.startFrame;
         [self.delegate timelineViewDidChangeRange:self];
+        [self.delegate timelineView:self didRequestPreviewAtFrame:self.previewFrame];
     }
     else if (self.dragMode == HBTimelineDragModeStop)
     {
         self.stopFrame = MAX(frame, self.startFrame);
+        self.previewFrame = self.stopFrame;
         [self.delegate timelineViewDidChangeRange:self];
+        [self.delegate timelineView:self didRequestPreviewAtFrame:self.previewFrame];
     }
-    else if (self.dragMode == HBTimelineDragModePlayhead)
+    else if (self.dragMode == HBTimelineDragModePreview)
     {
-        [self updatePlayheadForPoint:point];
+        self.previewFrame = MAX(self.startFrame, MIN(frame, self.stopFrame));
+        self.showsPreviewLine = YES;
+        [self.delegate timelineView:self didRequestPreviewAtFrame:self.previewFrame];
     }
-}
-
-- (void)updatePlayheadForPoint:(NSPoint)point
-{
-    self.playheadFrame = [self frameForX:point.x];
-    [self.delegate timelineView:self didChangePlayheadToFrame:self.playheadFrame];
 }
 
 #pragma mark - Keyboard
@@ -374,7 +399,7 @@ typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
         step = MAX(1, (NSInteger)llround(self.framesPerSecond));
     }
 
-    NSInteger frame = self.playheadFrame;
+    NSInteger frame = self.previewFrame;
     switch (event.keyCode)
     {
         case 123: // left
@@ -384,18 +409,19 @@ typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
             frame += step;
             break;
         case 115: // home
-            frame = 0;
+            frame = self.startFrame;
             break;
         case 119: // end
-            frame = self.maxFrame;
+            frame = self.stopFrame;
             break;
         default:
             [super keyDown:event];
             return;
     }
 
-    self.playheadFrame = frame;
-    [self.delegate timelineView:self didChangePlayheadToFrame:self.playheadFrame];
+    self.previewFrame = MAX(self.startFrame, MIN(frame, self.stopFrame));
+    self.showsPreviewLine = YES;
+    [self.delegate timelineView:self didRequestPreviewAtFrame:self.previewFrame];
     [self.delegate timelineViewDidFinishScrubbing:self];
 }
 
@@ -413,8 +439,8 @@ typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
 
 - (NSString *)accessibilityValue
 {
-    return [NSString stringWithFormat:NSLocalizedString(@"Frame %ld of %ld", @"Timeline -> accessibility value"),
-            (long)self.playheadFrame, (long)self.maxFrame];
+    return [NSString stringWithFormat:NSLocalizedString(@"Frames %ld to %ld of %ld", @"Timeline -> accessibility value"),
+            (long)self.startFrame, (long)self.stopFrame, (long)self.maxFrame];
 }
 
 - (id)accessibilityMinValue
@@ -429,17 +455,15 @@ typedef NS_ENUM(NSInteger, HBTimelineDragMode) {
 
 - (BOOL)accessibilityPerformIncrement
 {
-    self.playheadFrame = MIN(self.maxFrame, self.playheadFrame + 1);
-    [self.delegate timelineView:self didChangePlayheadToFrame:self.playheadFrame];
-    [self.delegate timelineViewDidFinishScrubbing:self];
+    self.stopFrame = MIN(self.maxFrame, self.stopFrame + 1);
+    [self.delegate timelineViewDidChangeRange:self];
     return YES;
 }
 
 - (BOOL)accessibilityPerformDecrement
 {
-    self.playheadFrame = MAX(0, self.playheadFrame - 1);
-    [self.delegate timelineView:self didChangePlayheadToFrame:self.playheadFrame];
-    [self.delegate timelineViewDidFinishScrubbing:self];
+    self.stopFrame = MAX(self.startFrame, self.stopFrame - 1);
+    [self.delegate timelineViewDidChangeRange:self];
     return YES;
 }
 

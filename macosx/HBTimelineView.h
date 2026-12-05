@@ -12,7 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @protocol HBTimelineViewDelegate <NSObject>
 - (void)timelineViewDidChangeRange:(HBTimelineView *)timelineView;
-- (void)timelineView:(HBTimelineView *)timelineView didChangePlayheadToFrame:(NSInteger)frame;
+- (void)timelineView:(HBTimelineView *)timelineView didRequestPreviewAtFrame:(NSInteger)frame;
 - (void)timelineViewDidFinishScrubbing:(HBTimelineView *)timelineView;
 @end
 
@@ -23,7 +23,10 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) NSInteger maxFrame;
 @property (nonatomic) NSInteger startFrame;
 @property (nonatomic) NSInteger stopFrame;
-@property (nonatomic) NSInteger playheadFrame;
+
+/// Frame currently shown in the preview. It is not drawn permanently.
+@property (nonatomic) NSInteger previewFrame;
+
 @property (nonatomic, getter=isEnabled) BOOL enabled;
 
 @property (nonatomic) double framesPerSecond;
