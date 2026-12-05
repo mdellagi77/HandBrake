@@ -22,7 +22,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)init NS_UNAVAILABLE;
 - (instancetype)initWithJob:(HBJob *)job previewGenerator:(nullable HBPreviewGenerator *)previewGenerator NS_DESIGNATED_INITIALIZER;
 
-- (void)requestImageAtFrame:(NSInteger)frame exact:(BOOL)exact completion:(void (^)(NSImage * _Nullable image))completion;
+- (void)requestCGImageAtFrame:(NSInteger)frame exact:(BOOL)exact completion:(void (^)(CGImageRef _Nullable image))completion;
 - (void)requestThumbnailsAtFrames:(NSArray<NSNumber *> *)frames completion:(void (^)(NSArray<NSImage *> *images))completion;
 - (void)invalidate;
 

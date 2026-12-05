@@ -4,12 +4,63 @@
  Homepage: <http://handbrake.fr/>.
  It may be used under the terms of the GNU General Public License. */
 
+#import <math.h>
 #import "HBPreviewView.h"
 
 @import AVFoundation;
 
 // the white border around the preview image
 #define BORDER_SIZE 2.0
+
+static CGImageRef HBCreateCGImageFromNSImage(NSImage *image) CF_RETURNS_RETAINED
+{
+    NSSize size = image.size;
+    NSInteger width = (NSInteger)llround(size.width);
+    NSInteger height = (NSInteger)llround(size.height);
+
+    if (width <= 0 || height <= 0)
+    {
+        for (NSImageRep *rep in image.representations)
+        {
+            width = MAX(width, rep.pixelsWide);
+            height = MAX(height, rep.pixelsHigh);
+        }
+    }
+
+    if (width <= 0 || height <= 0)
+    {
+        return NULL;
+    }
+
+    NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL
+                                                                    pixelsWide:width
+                                                                    pixelsHigh:height
+                                                                 bitsPerSample:8
+                                                               samplesPerPixel:4
+                                                                      hasAlpha:YES
+                                                                      isPlanar:NO
+                                                                colorSpaceName:NSDeviceRGBColorSpace
+                                                                   bytesPerRow:0
+                                                                  bitsPerPixel:0];
+    if (rep == nil)
+    {
+        return NULL;
+    }
+
+    NSGraphicsContext *context = [NSGraphicsContext graphicsContextWithBitmapImageRep:rep];
+    [NSGraphicsContext saveGraphicsState];
+    [NSGraphicsContext setCurrentContext:context];
+    [image drawInRect:NSMakeRect(0, 0, width, height)
+             fromRect:NSZeroRect
+            operation:NSCompositingOperationSourceOver
+             fraction:1
+       respectFlipped:NO
+                hints:nil];
+    [NSGraphicsContext restoreGraphicsState];
+
+    CGImageRef imageRef = rep.CGImage;
+    return imageRef ? CGImageCreateCopy(imageRef) : NULL;
+}
 
 @interface HBPreviewView ()
 
@@ -212,11 +263,12 @@
 
     self.backingImage = image;
 
-    CGImageRef cgImage = [image CGImageForProposedRect:NULL context:nil hints:nil];
+    CGImageRef cgImage = HBCreateCGImageFromNSImage(image);
     if (cgImage)
     {
         self.imageLayer.contents = (__bridge id)cgImage;
         self.size = NSMakeSize(CGImageGetWidth(cgImage), CGImageGetHeight(cgImage));
+        CGImageRelease(cgImage);
     }
     else
     {

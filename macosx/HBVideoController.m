@@ -154,7 +154,7 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
     ]];
 
     self.view = view;
-    self.previewView.image = [NSImage imageNamed:@"ColorBars"];
+    self.previewView.image = nil;
 
     [self setupQualitySlider];
     [self updateQualityValueLabel];
@@ -428,7 +428,7 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
         [self cancelSizeEstimate];
         self.generator = nil;
         self.sizeEstimateLabel.stringValue = NSLocalizedString(@"Estimated size: —", @"Video -> Estimated size");
-        self.previewView.image = [NSImage imageNamed:@"ColorBars"];
+        self.previewView.image = nil;
     }
     else
     {
@@ -753,20 +753,25 @@ static NSButton *HBButton(NSString *title, id target, SEL action)
 {
     NSInteger requestedFrame = frame;
     __weak typeof(self) weakSelf = self;
-    [self.previewProvider requestImageAtFrame:frame exact:exact completion:^(NSImage *image) {
+    [self.previewProvider requestCGImageAtFrame:frame exact:exact completion:^(CGImageRef image) {
         __strong typeof(weakSelf) strongSelf = weakSelf;
         if (strongSelf == nil || strongSelf.timelineView.playheadFrame != requestedFrame)
         {
+            if (image)
+            {
+                CGImageRelease(image);
+            }
             return;
         }
 
         if (image)
         {
-            strongSelf.previewView.image = image;
+            strongSelf.previewView.image = (__bridge id)image;
+            CGImageRelease(image);
         }
         else
         {
-            strongSelf.previewView.image = [NSImage imageNamed:@"ColorBars"];
+            strongSelf.previewView.image = nil;
         }
     }];
 }

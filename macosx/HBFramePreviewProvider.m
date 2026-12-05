@@ -13,7 +13,6 @@
 @import AVFoundation;
 @import HandBrakeKit;
 
-
 static char HBImageCGImageKey;
 
 static NSImage *HBImageFromCGImage(CGImageRef image)
@@ -47,7 +46,6 @@ static NSImage *HBImageFromCGImage(CGImageRef image)
 @property (nonatomic, strong, nullable) AVAsset *asset;
 @property (nonatomic, strong, nullable) AVAssetImageGenerator *imageGenerator;
 
-@property (nonatomic, strong) NSCache<NSNumber *, NSImage *> *imageCache;
 @property (nonatomic) NSUInteger generation;
 
 @end
@@ -61,8 +59,6 @@ static NSImage *HBImageFromCGImage(CGImageRef image)
     {
         _job = job;
         _previewGenerator = previewGenerator;
-        _imageCache = [[NSCache alloc] init];
-        _imageCache.countLimit = 40;
 
         NSURL *url = job.title.url;
         if (url.isFileURL)
@@ -82,16 +78,9 @@ static NSImage *HBImageFromCGImage(CGImageRef image)
     return fps > 0 ? fps : 30;
 }
 
-- (void)requestImageAtFrame:(NSInteger)frame exact:(BOOL)exact completion:(void (^)(NSImage * _Nullable image))completion
+- (void)requestCGImageAtFrame:(NSInteger)frame exact:(BOOL)exact completion:(void (^)(CGImageRef _Nullable image))completion
 {
     NSUInteger generation = ++self.generation;
-
-    NSImage *cached = [self.imageCache objectForKey:@(frame)];
-    if (cached && exact)
-    {
-        completion(cached);
-        return;
-    }
 
     if (self.imageGenerator)
     {
@@ -117,28 +106,47 @@ static NSImage *HBImageFromCGImage(CGImageRef image)
 
             if (result == AVAssetImageGeneratorSucceeded && image)
             {
-                NSImage *nsImage = HBImageFromCGImage(image);
-                CGImageRelease(image);
-                [strongSelf.imageCache setObject:nsImage forKey:@(frame)];
                 dispatch_async(dispatch_get_main_queue(), ^{
-                    completion(nsImage);
+                    completion(image);
                 });
             }
             else
             {
                 dispatch_async(dispatch_get_main_queue(), ^{
-                    completion([strongSelf fallbackImageForFrame:frame]);
+                    completion([strongSelf copyFallbackImageForFrame:frame]);
                 });
             }
         }];
     }
     else
     {
-        NSImage *image = [self fallbackImageForFrame:frame];
         dispatch_async(dispatch_get_main_queue(), ^{
-            completion(image);
+            completion([self copyFallbackImageForFrame:frame]);
         });
     }
+}
+
+- (nullable CGImageRef)copyFallbackImageForFrame:(NSInteger)frame CF_RETURNS_RETAINED
+{
+    HBPreviewGenerator *generator = self.previewGenerator;
+    NSUInteger count = generator.imagesCount;
+    if (count == 0)
+    {
+        return NULL;
+    }
+
+    double duration = self.job.title.duration;
+    double fps = [self framesPerSecond];
+    double time = frame / fps;
+
+    NSInteger index = 0;
+    if (duration > 0)
+    {
+        index = (NSInteger)llround((time / duration) * (count + 1.0) - 1.0);
+    }
+    index = MAX(0, MIN(index, (NSInteger)count - 1));
+
+    return [generator copyImageAtIndex:index shouldCache:YES];
 }
 
 - (void)requestThumbnailsAtFrames:(NSArray<NSNumber *> *)frames completion:(void (^)(NSArray<NSImage *> *images))completion
@@ -217,49 +225,22 @@ static NSImage *HBImageFromCGImage(CGImageRef image)
         NSMutableArray<NSImage *> *images = [NSMutableArray arrayWithCapacity:frames.count];
         for (NSNumber *frame in frames)
         {
-            NSImage *image = [self fallbackImageForFrame:frame.integerValue];
-            [images addObject:image ?: [NSImage imageNamed:@"ColorBars"]];
+            CGImageRef image = [self copyFallbackImageForFrame:frame.integerValue];
+            NSImage *nsImage = HBImageFromCGImage(image);
+            if (image)
+            {
+                CGImageRelease(image);
+            }
+            [images addObject:nsImage ?: [NSImage imageNamed:@"ColorBars"]];
         }
         completion(images);
     }
-}
-
-- (nullable NSImage *)fallbackImageForFrame:(NSInteger)frame
-{
-    HBPreviewGenerator *generator = self.previewGenerator;
-    NSUInteger count = generator.imagesCount;
-    if (count == 0)
-    {
-        return nil;
-    }
-
-    double duration = self.job.title.duration;
-    double fps = [self framesPerSecond];
-    double time = frame / fps;
-
-    NSInteger index = 0;
-    if (duration > 0)
-    {
-        index = (NSInteger)llround((time / duration) * (count + 1.0) - 1.0);
-    }
-    index = MAX(0, MIN(index, (NSInteger)count - 1));
-
-    CGImageRef image = [generator copyImageAtIndex:index shouldCache:YES];
-    if (image == NULL)
-    {
-        return nil;
-    }
-
-    NSImage *nsImage = HBImageFromCGImage(image);
-    CGImageRelease(image);
-    return nsImage;
 }
 
 - (void)invalidate
 {
     self.generation++;
     [self.imageGenerator cancelAllCGImageGeneration];
-    [self.imageCache removeAllObjects];
     self.imageGenerator = nil;
     self.asset = nil;
     self.previewGenerator = nil;
