@@ -5,12 +5,39 @@
  It may be used under the terms of the GNU General Public License. */
 
 #import <math.h>
+#import <objc/runtime.h>
 #import "HBFramePreviewProvider.h"
 
 #import "HBPreviewGenerator.h"
 
 @import AVFoundation;
 @import HandBrakeKit;
+
+
+static char HBImageCGImageKey;
+
+static NSImage *HBImageFromCGImage(CGImageRef image)
+{
+    if (image == NULL)
+    {
+        return nil;
+    }
+
+    NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithCGImage:image];
+    if (rep == nil)
+    {
+        return nil;
+    }
+
+    NSImage *nsImage = [[NSImage alloc] initWithSize:NSMakeSize(rep.pixelsWide, rep.pixelsHigh)];
+    [nsImage addRepresentation:rep];
+
+    // NSBitmapImageRep can reference the CGImage without retaining it. Keep the
+    // CGImage alive for as long as the NSImage exists.
+    objc_setAssociatedObject(nsImage, &HBImageCGImageKey, (__bridge id)image, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+
+    return nsImage;
+}
 
 @interface HBFramePreviewProvider ()
 
@@ -90,7 +117,7 @@
 
             if (result == AVAssetImageGeneratorSucceeded && image)
             {
-                NSImage *nsImage = [[NSImage alloc] initWithCGImage:image size:NSZeroSize];
+                NSImage *nsImage = HBImageFromCGImage(image);
                 CGImageRelease(image);
                 [strongSelf.imageCache setObject:nsImage forKey:@(frame)];
                 dispatch_async(dispatch_get_main_queue(), ^{
@@ -148,7 +175,7 @@
             NSImage *nsImage = nil;
             if (result == AVAssetImageGeneratorSucceeded && image)
             {
-                nsImage = [[NSImage alloc] initWithCGImage:image size:NSZeroSize];
+                nsImage = HBImageFromCGImage(image);
                 CGImageRelease(image);
             }
 
@@ -223,7 +250,7 @@
         return nil;
     }
 
-    NSImage *nsImage = [[NSImage alloc] initWithCGImage:image size:NSZeroSize];
+    NSImage *nsImage = HBImageFromCGImage(image);
     CGImageRelease(image);
     return nsImage;
 }

@@ -16,6 +16,7 @@
 @property (nonatomic) CALayer *backLayer;
 @property (nonatomic) CALayer *imageLayer;
 @property (nonatomic) AVSampleBufferDisplayLayer *displayLayer;
+@property (nonatomic, strong, nullable) NSImage *backingImage;
 
 @property (nonatomic) NSSize size;
 
@@ -200,6 +201,7 @@
 {
     [self removeDisplayLayer];
 
+    self.backingImage = nil;
     self.imageLayer.contents = (__bridge id)image;
     self.size = NSMakeSize(CGImageGetWidth(image), CGImageGetHeight(image));
 }
@@ -208,8 +210,19 @@
 {
     [self removeDisplayLayer];
 
-    self.imageLayer.contents = image;
-    self.size = image.size;
+    self.backingImage = image;
+
+    CGImageRef cgImage = [image CGImageForProposedRect:NULL context:nil hints:nil];
+    if (cgImage)
+    {
+        self.imageLayer.contents = (__bridge id)cgImage;
+        self.size = NSMakeSize(CGImageGetWidth(cgImage), CGImageGetHeight(cgImage));
+    }
+    else
+    {
+        self.imageLayer.contents = nil;
+        self.size = NSZeroSize;
+    }
 }
 
 - (void)setImage:(id)image
@@ -234,7 +247,9 @@
     else
     {
         [self removeDisplayLayer];
+        self.backingImage = nil;
         self.imageLayer.contents = nil;
+        self.size = NSZeroSize;
     }
 
     // Hide the layers if there is no image
