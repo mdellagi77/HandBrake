@@ -59,17 +59,9 @@ NSColor *HBQualityColorForFraction(double fraction)
     return MAX(0, MIN(1, (self.doubleValue - minValue) / (maxValue - minValue)));
 }
 
-- (NSGradient *)qualityGradient
-{
-    NSColor *low = [HBQualityColorForFraction(0) colorWithAlphaComponent:1.0];
-    NSColor *mid = [HBQualityColorForFraction(0.5) colorWithAlphaComponent:1.0];
-    NSColor *high = [HBQualityColorForFraction(1) colorWithAlphaComponent:1.0];
-    return [[NSGradient alloc] initWithColors:@[low, mid, high]];
-}
-
 - (void)drawBarInside:(NSRect)rect flipped:(BOOL)flipped
 {
-    CGFloat trackHeight = 8;
+    CGFloat trackHeight = 6;
     NSRect trackRect = NSMakeRect(rect.origin.x,
                                   NSMidY(rect) - trackHeight / 2,
                                   rect.size.width,
@@ -82,71 +74,66 @@ NSColor *HBQualityColorForFraction(double fraction)
     [track fill];
 
     double fraction = [self fraction];
-
-    // Draw a muted version of the full gradient on the unselected track.
-    NSGradient *gradient = [self qualityGradient];
-    NSGradient *mutedGradient = [[NSGradient alloc] initWithColors:@[
-        [HBQualityColorForFraction(0) colorWithAlphaComponent:0.20],
-        [HBQualityColorForFraction(0.5) colorWithAlphaComponent:0.20],
-        [HBQualityColorForFraction(1) colorWithAlphaComponent:0.20]
-    ]];
-    [mutedGradient drawInRect:trackRect angle:0];
-
-    if (fraction > 0)
+    if (fraction <= 0)
     {
-        CGFloat fillWidth = trackRect.size.width * fraction;
-        NSRect fillRect = NSMakeRect(trackRect.origin.x, trackRect.origin.y, MAX(trackHeight, fillWidth), trackRect.size.height);
-        NSBezierPath *fillPath = [NSBezierPath bezierPathWithRoundedRect:fillRect
-                                                                 xRadius:trackHeight / 2
-                                                                 yRadius:trackHeight / 2];
-
-        [NSGraphicsContext saveGraphicsState];
-        [fillPath addClip];
-        [gradient drawInRect:trackRect angle:0];
-        [NSGraphicsContext restoreGraphicsState];
+        return;
     }
+
+    CGFloat fillWidth = MAX(trackHeight, trackRect.size.width * fraction);
+    NSRect fillRect = NSMakeRect(trackRect.origin.x, trackRect.origin.y, fillWidth, trackRect.size.height);
+    NSBezierPath *fillPath = [NSBezierPath bezierPathWithRoundedRect:fillRect
+                                                             xRadius:trackHeight / 2
+                                                             yRadius:trackHeight / 2];
+
+    NSColor *fillColor;
+    if (@available(macOS 10.14, *))
+    {
+        fillColor = NSColor.controlAccentColor;
+    }
+    else
+    {
+        fillColor = NSColor.systemBlueColor;
+    }
+
+    [fillColor setFill];
+    [fillPath fill];
 }
 
 - (void)drawKnob:(NSRect)knobRect
 {
     CGFloat size = 18;
-    if (self.isDragging)
-    {
-        size = 22;
-    }
-    else if (self.hovered)
-    {
-        size = 20;
-    }
-
     double fraction = [self fraction];
-    NSColor *qualityColor = HBQualityColorForFraction(fraction);
 
     NSRect rect = NSMakeRect(NSMidX(knobRect) - size / 2,
                              NSMidY(knobRect) - size / 2,
                              size,
                              size);
 
-    // Soft coloured halo while interacting.
-    if (self.hovered || self.isDragging)
-    {
-        NSRect halo = NSInsetRect(rect, -5, -5);
-        NSBezierPath *haloPath = [NSBezierPath bezierPathWithOvalInRect:halo];
-        [[qualityColor colorWithAlphaComponent:0.20] setFill];
-        [haloPath fill];
-    }
-
     NSBezierPath *shadow = [NSBezierPath bezierPathWithOvalInRect:NSInsetRect(rect, 0, -1.5)];
-    [[NSColor.blackColor colorWithAlphaComponent:0.26] setFill];
+    [[NSColor.blackColor colorWithAlphaComponent:0.24] setFill];
     [shadow fill];
 
     NSBezierPath *knob = [NSBezierPath bezierPathWithOvalInRect:rect];
-    [NSColor.whiteColor setFill];
-    [knob fill];
 
-    [qualityColor setStroke];
-    [knob setLineWidth:3];
-    [knob stroke];
+    if (self.isDragging)
+    {
+        [HBQualityColorForFraction(fraction) setFill];
+        [knob fill];
+        [NSColor.whiteColor setStroke];
+        [knob setLineWidth:2];
+        [knob stroke];
+    }
+    else
+    {
+        [NSColor.whiteColor setFill];
+        [knob fill];
+
+        NSColor *ringColor = self.hovered ? [NSColor colorWithWhite:0.45 alpha:0.95]
+                                         : [NSColor colorWithWhite:0.58 alpha:0.75];
+        [ringColor setStroke];
+        [knob setLineWidth:2];
+        [knob stroke];
+    }
 }
 
 #pragma mark - Tracking
@@ -169,6 +156,7 @@ NSColor *HBQualityColorForFraction(double fraction)
                                                           performanceTime:NSHapticFeedbackPerformanceTimeNow];
     }
 
+    [controlView setNeedsDisplay:YES];
     return result;
 }
 
@@ -176,6 +164,7 @@ NSColor *HBQualityColorForFraction(double fraction)
 {
     self.dragging = NO;
     [super stopTracking:lastPoint at:currentPoint inView:controlView mouseIsUp:flag];
+    [controlView setNeedsDisplay:YES];
 }
 
 @end
@@ -187,6 +176,8 @@ NSColor *HBQualityColorForFraction(double fraction)
     self = [super initWithFrame:frameRect];
     if (self)
     {
+        self.wantsLayer = YES;
+        self.layerContentsRedrawPolicy = NSViewLayerContentsRedrawOnSetNeedsDisplay;
         self.cell = [[HBModernSliderCell alloc] init];
     }
     return self;
