@@ -106,6 +106,9 @@ static NSImage *HBImageFromCGImage(CGImageRef image)
 
             if (result == AVAssetImageGeneratorSucceeded && image)
             {
+                // The generator owns the image only for the duration of this
+                // callback, so retain it until the main-queue consumer is done.
+                CGImageRetain(image);
                 dispatch_async(dispatch_get_main_queue(), ^{
                     completion(image);
                 });

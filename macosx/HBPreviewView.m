@@ -68,6 +68,7 @@ static CGImageRef HBCreateCGImageFromNSImage(NSImage *image) CF_RETURNS_RETAINED
 @property (nonatomic) CALayer *imageLayer;
 @property (nonatomic) AVSampleBufferDisplayLayer *displayLayer;
 @property (nonatomic, strong, nullable) NSImage *backingImage;
+@property (nonatomic) CGImageRef currentContentsImage;
 
 @property (nonatomic) NSSize size;
 
@@ -97,6 +98,14 @@ static CGImageRef HBCreateCGImageFromNSImage(NSImage *image) CF_RETURNS_RETAINED
     }
 
     return self;
+}
+
+- (void)dealloc
+{
+    if (_currentContentsImage)
+    {
+        CGImageRelease(_currentContentsImage);
+    }
 }
 
 - (BOOL)clipsToBounds
@@ -197,6 +206,7 @@ static CGImageRef HBCreateCGImageFromNSImage(NSImage *image) CF_RETURNS_RETAINED
 {
     if (@available(macOS 14.0, *))
     {
+        self.currentContentsImage = NULL;
         self.imageLayer.contents = nil;
 
         if (self.displayLayer == nil)
@@ -248,11 +258,27 @@ static CGImageRef HBCreateCGImageFromNSImage(NSImage *image) CF_RETURNS_RETAINED
     }
 }
 
+- (void)setCurrentContentsImage:(CGImageRef)image
+{
+    if (image)
+    {
+        CGImageRetain(image);
+    }
+
+    if (_currentContentsImage)
+    {
+        CGImageRelease(_currentContentsImage);
+    }
+
+    _currentContentsImage = image;
+}
+
 - (void)displayCGImage:(CGImageRef)image
 {
     [self removeDisplayLayer];
 
     self.backingImage = nil;
+    self.currentContentsImage = image;
     self.imageLayer.contents = (__bridge id)image;
     self.size = NSMakeSize(CGImageGetWidth(image), CGImageGetHeight(image));
 }
@@ -266,12 +292,14 @@ static CGImageRef HBCreateCGImageFromNSImage(NSImage *image) CF_RETURNS_RETAINED
     CGImageRef cgImage = HBCreateCGImageFromNSImage(image);
     if (cgImage)
     {
+        self.currentContentsImage = cgImage;
         self.imageLayer.contents = (__bridge id)cgImage;
         self.size = NSMakeSize(CGImageGetWidth(cgImage), CGImageGetHeight(cgImage));
         CGImageRelease(cgImage);
     }
     else
     {
+        self.currentContentsImage = NULL;
         self.imageLayer.contents = nil;
         self.size = NSZeroSize;
     }
@@ -300,6 +328,7 @@ static CGImageRef HBCreateCGImageFromNSImage(NSImage *image) CF_RETURNS_RETAINED
     {
         [self removeDisplayLayer];
         self.backingImage = nil;
+        self.currentContentsImage = NULL;
         self.imageLayer.contents = nil;
         self.size = NSZeroSize;
     }
