@@ -15,6 +15,38 @@
 
 static char HBImageCGImageKey;
 
+/**
+ *  A tiny Objective-C wrapper so a CGImage can be kept alive through an
+ *  associated object. CGImageRef is not an Objective-C object, so retaining
+ *  it directly with objc_setAssociatedObject corrupts its reference count.
+ */
+@interface HBCGImageWrapper : NSObject
+@property (nonatomic, readonly) CGImageRef image;
+- (instancetype)initWithImage:(CGImageRef)image;
+@end
+
+@implementation HBCGImageWrapper
+
+- (instancetype)initWithImage:(CGImageRef)image
+{
+    self = [super init];
+    if (self)
+    {
+        _image = CGImageRetain(image);
+    }
+    return self;
+}
+
+- (void)dealloc
+{
+    if (_image)
+    {
+        CGImageRelease(_image);
+    }
+}
+
+@end
+
 static NSImage *HBImageFromCGImage(CGImageRef image)
 {
     if (image == NULL)
@@ -32,8 +64,10 @@ static NSImage *HBImageFromCGImage(CGImageRef image)
     [nsImage addRepresentation:rep];
 
     // NSBitmapImageRep can reference the CGImage without retaining it. Keep the
-    // CGImage alive for as long as the NSImage exists.
-    objc_setAssociatedObject(nsImage, &HBImageCGImageKey, (__bridge id)image, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    // CGImage alive for as long as the NSImage exists. Wrap it in an ObjC object
+    // so the associated object machinery can retain and release it safely.
+    HBCGImageWrapper *wrapper = [[HBCGImageWrapper alloc] initWithImage:image];
+    objc_setAssociatedObject(nsImage, &HBImageCGImageKey, wrapper, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 
     return nsImage;
 }
@@ -186,8 +220,9 @@ static NSImage *HBImageFromCGImage(CGImageRef image)
             NSImage *nsImage = nil;
             if (result == AVAssetImageGeneratorSucceeded && image)
             {
+                // The generator owns the image for the duration of this
+                // callback. HBImageFromCGImage retains it for the NSImage.
                 nsImage = HBImageFromCGImage(image);
-                CGImageRelease(image);
             }
 
             NSUInteger index = [times indexOfObjectPassingTest:^BOOL(NSValue *obj, NSUInteger idx, BOOL *stop) {

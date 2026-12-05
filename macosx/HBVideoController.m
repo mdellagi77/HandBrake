@@ -310,11 +310,6 @@ static NSView *HBSpacer(void)
         [subtitlesRow.widthAnchor constraintEqualToAnchor:content.widthAnchor],
     ]];
 
-    [self.qualitySlider bind:NSEnabledBinding
-                    toObject:self
-                 withKeyPath:@"video.isConstantQualitySupported"
-                     options:nil];
-
     return card;
 }
 
@@ -475,6 +470,12 @@ static NSView *HBSpacer(void)
 
 - (void)setVideo:(HBVideo *)video
 {
+    // Remove the slider bindings while the old video is still alive. The
+    // bindings observe the video object, so unbinding after replacing it can
+    // message a deallocated object when a new job is opened.
+    [self.qualitySlider unbind:NSValueBinding];
+    [self.qualitySlider unbind:NSEnabledBinding];
+
     _video = video;
 
     if (video && video.isConstantQualitySupported)
@@ -492,6 +493,11 @@ static NSView *HBSpacer(void)
 {
     [self removeJobObservers];
     [self closePopovers];
+
+    // The job owns the video object. Drop the slider bindings before the old
+    // job is released, otherwise unbinding can hit a deallocated video.
+    [self.qualitySlider unbind:NSValueBinding];
+    [self.qualitySlider unbind:NSEnabledBinding];
 
     _job = job;
     [self addJobObservers];
@@ -711,8 +717,12 @@ static NSView *HBSpacer(void)
 
 - (void)setupQualitySlider
 {
+    [self.qualitySlider unbind:NSValueBinding];
+    [self.qualitySlider unbind:NSEnabledBinding];
+
     if (self.video == nil)
     {
+        self.qualitySlider.enabled = NO;
         return;
     }
 
@@ -736,18 +746,23 @@ static NSView *HBSpacer(void)
         granularity = 1.0f / [NSUserDefaults.standardUserDefaults integerForKey:HBCqSliderFractional];
     }
 
+    self.qualitySlider.enabled = YES;
     self.qualitySlider.minValue = minValue;
     self.qualitySlider.maxValue = maxValue;
 
-    [self.qualitySlider unbind:NSValueBinding];
     HBQualityTransformer *transformer = [[HBQualityTransformer alloc] initWithReversedDirection:(direction != 0)
                                                                                           min:minValue
                                                                                           max:maxValue
                                                                                   granularity:granularity];
     [self.qualitySlider bind:NSValueBinding
-                    toObject:self
-                 withKeyPath:@"video.quality"
+                    toObject:self.video
+                 withKeyPath:@"quality"
                      options:@{NSValueTransformerBindingOption: transformer}];
+
+    [self.qualitySlider bind:NSEnabledBinding
+                    toObject:self.video
+                 withKeyPath:@"isConstantQualitySupported"
+                     options:nil];
 
     NSMutableString *tooltip = [[NSMutableString alloc] init];
     [tooltip appendString:NSLocalizedString(@"Constant Quality varies bitrate to ensure visual quality remains relatively consistent throughout the video.\n\nDrag right for better quality, or left for a smaller file.", "Video -> Quality slider tooltip")];
