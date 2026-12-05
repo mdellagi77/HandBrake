@@ -128,7 +128,16 @@ static void *HBControllerLogLevelContext = &HBControllerLogLevelContext;
         _queue = queue;
 
         _presetManager = manager;
-        _currentPreset = manager.defaultPreset;
+
+        // The UI no longer exposes dimensions. Always keep the source size
+        // and aspect ratio, with no automatic cropping or downscaling.
+        HBMutablePreset *sourceSizedPreset = [manager.defaultPreset mutableCopy];
+        sourceSizedPreset[@"PictureWidth"] = @0;
+        sourceSizedPreset[@"PictureHeight"] = @0;
+        sourceSizedPreset[@"PictureCropMode"] = @2; // HBPictureCropModeNone
+        sourceSizedPreset[@"PictureKeepRatio"] = @YES;
+        sourceSizedPreset[@"PictureAllowUpscaling"] = @NO;
+        _currentPreset = sourceSizedPreset;
 
         _scanSpecificTitleIdx = 1;
         _progress = @"";
